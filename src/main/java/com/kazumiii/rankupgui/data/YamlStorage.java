@@ -100,7 +100,7 @@ public final class YamlStorage implements Storage {
     }
 
     /** Best first. Ties go to whoever got there first. */
-    static Comparator<Saved> order(String board) {
+    public static Comparator<Saved> order(String board) {
         Comparator<Saved> c = board.equals("points")
                 ? Comparator.comparingLong(Saved::points).reversed()
                 : Comparator.comparingInt(Saved::prestige).reversed().thenComparing(Comparator.comparingInt(Saved::rankIndex).reversed());
