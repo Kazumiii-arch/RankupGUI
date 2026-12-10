@@ -54,9 +54,12 @@ public final class ItemBuilder {
             ItemStack head = new ItemStack(Material.PLAYER_HEAD);
             SkullMeta meta = (SkullMeta) head.getItemMeta();
             String who = material.substring(5).replace("%player%", viewer.getName());
-            Player online = Bukkit.getPlayerExact(who);
+            if (who.isBlank()) return head;
+            UUID id = null;
+            if (who.length() == 36) try { id = UUID.fromString(who); } catch (IllegalArgumentException ignored) { }
+            Player online = id != null ? Bukkit.getPlayer(id) : Bukkit.getPlayerExact(who);
             if (meta != null) {
-                meta.setOwningPlayer(online != null ? online : Bukkit.getOfflinePlayer(who));
+                meta.setOwningPlayer(online != null ? online : id != null ? Bukkit.getOfflinePlayer(id) : Bukkit.getOfflinePlayer(who));
                 head.setItemMeta(meta);
             }
             return head;

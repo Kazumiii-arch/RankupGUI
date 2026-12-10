@@ -88,7 +88,10 @@ public abstract class Menu implements InventoryHolder {
         Inventory clicked = e.getClickedInventory();
         if (clicked == null || !clicked.equals(e.getInventory())) return;
         Consumer<ClickType> a = actions.get(e.getSlot());
-        if (a != null) a.accept(e.getClick());
+        if (a != null) {
+            Actions.clicked(player, e.getCurrentItem());
+            a.accept(e.getClick());
+        }
     }
 
     public void handleDrag(InventoryDragEvent e) {

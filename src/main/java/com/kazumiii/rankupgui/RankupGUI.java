@@ -33,6 +33,7 @@ public final class RankupGUI extends JavaPlugin {
     private EconomyHook economy;
     private boolean papi;
     private Tasks.Handle autosave;
+    private com.kazumiii.rankupgui.top.Leaderboards leaderboards;
 
     public static RankupGUI getInstance() {
         return instance;
@@ -85,6 +86,9 @@ public final class RankupGUI extends JavaPlugin {
         data.loadOnline();
         int minutes = Math.max(1, getConfig().getInt("autosave-minutes", 5));
         autosave = Tasks.asyncTimer(() -> data.saveAll(false), 20L * 60 * minutes, 20L * 60 * minutes);
+        leaderboards = new com.kazumiii.rankupgui.top.Leaderboards(this);
+        leaderboards.start();
+        service.startAuto();
         stats = new UsageStats(this);
         stats.start();
         Tasks.globalLater(service::setupGroups, 100L); // after LuckPerms has loaded
@@ -98,8 +102,9 @@ public final class RankupGUI extends JavaPlugin {
     public void onDisable() {
         Menu.closeAll();
         if (autosave != null) autosave.cancel();
+        if (leaderboards != null) leaderboards.stop();
         if (menus != null) menus.unregisterAll();
-        if (data != null) data.saveAll(true);
+        if (data != null) data.close();
     }
 
     /** /rgui reload: config, messages, ranks and menus. Player progress is kept. */
@@ -110,12 +115,15 @@ public final class RankupGUI extends JavaPlugin {
         ranks.load();
         menus.load();
         service.setupGroups();
+        service.startAuto();
+        leaderboards.start();
     }
 
     public RankManager getRanks() { return ranks; }
     public RankService getService() { return service; }
     public DataStore getData() { return data; }
     public MenuManager getMenus() { return menus; }
+    public com.kazumiii.rankupgui.top.Leaderboards getLeaderboards() { return leaderboards; }
     public QuestListener getQuests() { return quests; }
     public UsageStats getStats() { return stats; }
     public boolean hasPlaceholderApi() { return papi; }

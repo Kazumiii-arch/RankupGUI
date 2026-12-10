@@ -1,0 +1,89 @@
+# Top players by prestige points. Updated every leaderboard.refresh-seconds (config.yml).
+# type: leaderboard  ·  board: prestige or points  ·  from: the first place shown  ·  looks: entry, empty
+# Entry placeholders: %top_position% %top_name% %top_uuid% %top_rank% %top_prestige% %top_points%
+title: "&8ᴛᴏᴘ ᴘʟᴀʏᴇʀѕ &7· &8ᴘᴏɪɴᴛѕ"
+rows: 6
+command: [pointstop, ptop]
+
+items:
+  background:
+    material: BLACK_STAINED_GLASS_PANE
+    slots: "0-53"
+    name: ""
+    priority: -10
+
+  first:
+    type: leaderboard
+    board: points
+    from: 1
+    slots: [13]
+    entry:
+      material: head-%top_uuid%
+      name: "&#ffd27a&l#1 &r&#ffd27a%top_name%"
+      lore:
+        - "&#8a8f98Rank  &r%top_rank%"
+        - "&#8a8f98Prestige  &#ffd27a✦ %top_prestige%"
+        - "&#8a8f98Points  &#ffd27a%top_points%"
+    empty:
+      material: GOLD_BLOCK
+      name: "&#ffd27a&l#1 &#5c5f66Nobody yet"
+
+  podium:
+    type: leaderboard
+    board: points
+    from: 2
+    slots: [21, 23]
+    entry:
+      material: head-%top_uuid%
+      name: "&#c9ccd1&l#%top_position% &r&#c9ccd1%top_name%"
+      lore:
+        - "&#8a8f98Rank  &r%top_rank%"
+        - "&#8a8f98Prestige  &#ffd27a✦ %top_prestige%"
+        - "&#8a8f98Points  &#ffd27a%top_points%"
+    empty:
+      material: IRON_BLOCK
+      name: "&#c9ccd1&l#%top_position% &#5c5f66Nobody yet"
+
+  rest:
+    type: leaderboard
+    board: points
+    from: 4
+    slots: [28, 29, 30, 31, 32, 33, 34]
+    entry:
+      material: head-%top_uuid%
+      name: "&#9ec5ff#%top_position% &#c9ccd1%top_name%"
+      lore:
+        - "&#8a8f98Rank  &r%top_rank%"
+        - "&#8a8f98Prestige  &#ffd27a✦ %top_prestige%"
+        - "&#8a8f98Points  &#ffd27a%top_points%"
+    empty:
+      material: GRAY_STAINED_GLASS_PANE
+      name: "&#5c5f66#%top_position% Nobody yet"
+
+  you:
+    material: head-%player%
+    slot: 4
+    name: "&#9ec5ff&lYou &#5c5f66· &#9ec5ff#%position_points%"
+    lore:
+      - "&#8a8f98Rank  &r%rank_display%"
+      - "&#8a8f98Prestige  &#ffd27a✦ %prestige%"
+      - "&#8a8f98Points  &#ffd27a%points%"
+
+  switch:
+    material: NETHER_STAR
+    slot: 50
+    name: "&#ffd27aTop by prestige"
+    lore: ["&#8a8f98Click to switch"]
+    actions: ["[open] leaderboard"]
+
+  back:
+    material: ARROW
+    slot: 48
+    name: "&#c9ccd1← Back"
+    actions: ["[back]"]
+
+  close:
+    material: BARRIER
+    slot: 49
+    name: "&#ff6b6bClose"
+    actions: ["[close]"]

@@ -1,0 +1,30 @@
+# Opened by a [confirm] action. Confirm runs the actions that came after [confirm]; Cancel goes back.
+title: "&8ᴀʀᴇ ʏᴏᴜ ѕᴜʀᴇ?"
+rows: 3
+
+items:
+  background:
+    material: BLACK_STAINED_GLASS_PANE
+    slots: "0-26"
+    name: ""
+    priority: -10
+
+  what:
+    material: "%confirm_material%"
+    slot: 13
+    glow: true
+    name: "%confirm_text%"
+    lore:
+      - "&#8a8f98Your points  &#ffd27a✦ %points%"
+
+  confirm:
+    material: LIME_STAINED_GLASS_PANE
+    slots: [10, 11, 12]
+    name: "&#7bd88f&l✔ Confirm"
+    actions: ["[confirm-yes]"]
+
+  cancel:
+    material: RED_STAINED_GLASS_PANE
+    slots: [14, 15, 16]
+    name: "&#ff6b6b&l✘ Cancel"
+    actions: ["[confirm-no]"]

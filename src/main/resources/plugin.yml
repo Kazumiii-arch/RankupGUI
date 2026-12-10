@@ -7,11 +7,14 @@ author: Kazumiii
 website: https://www.voltzstudio.online
 description: Rank up with requirements and quests, donor ranks, prestige and fully custom GUIs.
 softdepend: [Vault, PlaceholderAPI, LuckPerms]
+libraries:
+  - com.zaxxer:HikariCP:5.1.0
+  - com.mysql:mysql-connector-j:8.4.0
 
 commands:
   rankup:
     description: Rank up to the next rank.
-    usage: /rankup [max]
+    usage: /rankup [max|auto]
     permission: rankupgui.rankup
   ranks:
     description: Open the ranks menu.
@@ -32,6 +35,9 @@ permissions:
     default: true
   rankupgui.rankup.max:
     description: Use /rankup max.
+    default: true
+  rankupgui.rankup.auto:
+    description: Use /rankup auto.
     default: true
   rankupgui.ranks:
     description: Open /ranks.

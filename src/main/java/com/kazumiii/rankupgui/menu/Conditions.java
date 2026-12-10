@@ -51,6 +51,7 @@ public final class Conditions {
                 try { return d.prestige() >= Integer.parseInt(arg); } catch (NumberFormatException e) { return false; }
             case "donor": return d.donor().contains(arg.toLowerCase(Locale.ROOT));
             case "max-rank": return plugin.getService().next(d) == null;
+            case "auto-rankup": return d.autoRankup();
             case "points-at-least":
                 try { return d.points() >= Long.parseLong(arg); } catch (NumberFormatException e) { return false; }
             case "bought": {

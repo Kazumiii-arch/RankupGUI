@@ -15,7 +15,7 @@ import java.util.LinkedHashSet;
 public final class MenuDef {
 
     /** Items that are filled by the plugin instead of drawn once. */
-    public enum Kind { ITEM, RANKS, DONOR_RANKS, NEXT_PAGE, PREVIOUS_PAGE }
+    public enum Kind { ITEM, RANKS, DONOR_RANKS, NEXT_PAGE, PREVIOUS_PAGE, LEADERBOARD }
 
     /** How one state of a rank looks in a "ranks" or "donor-ranks" item (completed, current, next, locked, owned ...). */
     public record Look(String material, String name, List<String> lore, boolean glow, int model) {
@@ -28,7 +28,7 @@ public final class MenuDef {
     public record Item(String key, Kind kind, List<Integer> slots, int priority, String material, String name, List<String> lore,
                        int amount, int model, boolean glow, List<String> view, List<String> actions, List<String> left,
                        List<String> right, java.util.Map<String, Look> looks, String requirementLine, String perkLine,
-                       String hiddenRequirement) {
+                       String hiddenRequirement, String board, int from) {
     }
 
     public final String id;
@@ -69,6 +69,7 @@ public final class MenuDef {
                 case "ranks": kind = Kind.RANKS; break;
                 case "donor-ranks": kind = Kind.DONOR_RANKS; break;
                 case "next-page": kind = Kind.NEXT_PAGE; break;
+                case "leaderboard": case "top": kind = Kind.LEADERBOARD; break;
                 case "previous-page": case "prev-page": kind = Kind.PREVIOUS_PAGE; break;
                 default: kind = Kind.ITEM;
             }
@@ -78,7 +79,7 @@ public final class MenuDef {
                 continue;
             }
             java.util.Map<String, Look> looks = new java.util.HashMap<>();
-            for (String state : List.of("completed", "current", "next", "locked", "owned", "not-owned", "max")) {
+            for (String state : List.of("completed", "current", "next", "locked", "owned", "not-owned", "max", "entry", "empty")) {
                 Look l = Look.read(s.getConfigurationSection(state));
                 if (l != null) looks.put(state, l);
             }
@@ -89,7 +90,8 @@ public final class MenuDef {
                     s.getStringList("lore"), s.getInt("amount", 1), s.getInt("model-data", 0), s.getBoolean("glow"), view,
                     s.getStringList("actions"), s.getStringList("left-actions"), s.getStringList("right-actions"), looks,
                     s.getString("requirement-line", "%status% &#c9ccd1%requirement% &#5c5f66(%progress%)"),
-                    s.getString("perk-line", " &#7bd88f+ &#c9ccd1%perk%"), s.getString("hidden-requirement", "&#5c5f66??? &#8a8f98Locked")));
+                    s.getString("perk-line", " &#7bd88f+ &#c9ccd1%perk%"), s.getString("hidden-requirement", "&#5c5f66??? &#8a8f98Locked"),
+                    s.getString("board", "prestige").toLowerCase(Locale.ROOT), Math.max(1, s.getInt("from", 1))));
         }
         // Higher priority is drawn last (wins the slot)
         items.sort((a, b) -> Integer.compare(a.priority(), b.priority()));

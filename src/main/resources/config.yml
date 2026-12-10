@@ -5,8 +5,32 @@
 
 prefix: "<gradient:#4a8dff:#9ec5ff>&lRanks</gradient> &#5c5f66» &#c9ccd1"
 
+storage:
+  type: yaml                  # yaml, or mysql to share progress across a network (BungeeCord / Velocity)
+  mysql:
+    host: localhost
+    port: 3306
+    database: minecraft
+    username: root
+    password: ""
+    table-prefix: "rankupgui_"
+    use-ssl: false
+    pool-size: 6
+    join-delay-ticks: 20      # waits for the last server to save before loading a player
+
 rankup:
   confirm-menu: true          # /rankup opens a confirm screen first
+
+auto-rankup:                  # /rankup auto
+  enabled: true
+  check-seconds: 5
+  skip-ranks-that-take-items: true
+
+leaderboard:                  # /ranktop
+  size: 10
+  refresh-seconds: 120
+  hidden: []                  # names left off the boards, e.g. staff
+  empty: "&#5c5f66---"
 
 prestige:
   enabled: true
@@ -61,6 +85,8 @@ progress-bar:
 
 placeholders:
   max-rank: "&#7bd88fMax rank"
+  on: "&#7bd88fOn"
+  off: "&#ff6b6bOff"
 
 autosave-minutes: 5
 update-notify: true

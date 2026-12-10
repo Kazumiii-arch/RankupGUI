@@ -87,6 +87,49 @@ public final class RankService {
         return Result.OK;
     }
 
+    // ------------------------------------------------------------------ auto rank up
+
+    private Tasks.Handle autoTask;
+
+    /** Checks every few seconds whether players with /rankup auto on can rank up. */
+    public void startAuto() {
+        if (autoTask != null) autoTask.cancel();
+        autoTask = null;
+        if (!cfg().getBoolean("auto-rankup.enabled", true)) return;
+        long every = 20L * Math.max(2, cfg().getLong("auto-rankup.check-seconds", 5));
+        autoTask = Tasks.globalTimer(() -> {
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                PlayerData d = plugin.getData().getIfLoaded(p.getUniqueId());
+                if (d != null && d.autoRankup() && p.hasPermission("rankupgui.rankup.auto")) Tasks.entity(p, () -> autoRankup(p, d));
+            }
+        }, every, every);
+    }
+
+    private void autoRankup(Player p, PlayerData d) {
+        if (!p.isOnline()) return;
+        Rank to = next(d);
+        if (to == null) return;
+        // Don't take a player's items without them asking
+        if (cfg().getBoolean("auto-rankup.skip-ranks-that-take-items", true)
+                && to.requirements().stream().anyMatch(r -> r.takes() && r.type() == Requirement.Type.ITEMS)) return;
+        if (!missing(p, d, to.requirements()).isEmpty()) return;
+        if (rankup(p, false) == Result.OK) com.kazumiii.rankupgui.menu.Menu.refreshOpen(p);
+    }
+
+    /** /rankup auto: turns auto rank up on or off. Returns the new state. */
+    public boolean toggleAuto(Player p) {
+        PlayerData d = plugin.getData().get(p);
+        d.autoRankup(!d.autoRankup());
+        plugin.getData().save(d);
+        Lang.send(p, d.autoRankup() ? "rankup.auto-on" : "rankup.auto-off");
+        if (d.autoRankup()) {
+            Rank to = next(d);
+            if (to != null && cfg().getBoolean("auto-rankup.skip-ranks-that-take-items", true)
+                    && to.requirements().stream().anyMatch(r -> r.takes() && r.type() == Requirement.Type.ITEMS)) Lang.send(p, "rankup.auto-items");
+        }
+        return d.autoRankup();
+    }
+
     /** Ranks up as many times as the player can. Returns how many ranks were gained. */
     public int rankupMax(Player p) {
         PlayerData d = plugin.getData().get(p);

@@ -37,6 +37,7 @@ public final class PlayerListener implements Listener {
     public void onQuit(PlayerQuitEvent e) {
         plugin.getData().quit(e.getPlayer());
         plugin.getQuests().forget(e.getPlayer().getUniqueId());
+        com.kazumiii.rankupgui.menu.Actions.forget(e.getPlayer());
     }
 
     @EventHandler(ignoreCancelled = true)

@@ -18,6 +18,8 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:1.20.4-R0.1-SNAPSHOT")
     // Optional integrations (soft dependencies, only needed to compile).
     compileOnly("me.clip:placeholderapi:2.11.6")
+    // Downloaded by the server from plugin.yml "libraries" (MySQL storage)
+    compileOnly("com.zaxxer:HikariCP:5.1.0")
     compileOnly("com.github.MilkBowl:VaultAPI:1.7.1") {
         isTransitive = false
     }

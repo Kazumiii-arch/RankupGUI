@@ -57,9 +57,42 @@ public final class Placeholders {
             case "points_short": return Text.shortNumber(d.points());
             case "points_name": case "currency": return s.currency();
             case "points_next_prestige": return Text.number(s.pointsFor(d.prestige() + 1));
+            case "confirm_text": case "confirm_material": return Actions.confirmValue(p, name.toLowerCase(Locale.ROOT));
+            case "auto_rankup": return Text.color(plugin.getConfig().getString(d.autoRankup() ? "placeholders.on" : "placeholders.off", d.autoRankup() ? "On" : "Off"));
+            case "position_prestige": case "position": return position(plugin, "prestige", p);
+            case "position_points": return position(plugin, "points", p);
             default:
                 if (name.startsWith("bought_")) return String.valueOf(d.bought(name.substring(7)));
+                if (name.startsWith("top_")) return top(plugin, name.substring(4));
                 return null;
+        }
+    }
+
+    private static String position(RankupGUI plugin, String board, Player p) {
+        int n = plugin.getLeaderboards().position(board, p.getUniqueId());
+        return n > 0 ? String.valueOf(n) : "-";
+    }
+
+    /** top_&lt;board&gt;_&lt;position&gt;_&lt;name|uuid|rank|prestige|points|value&gt;, e.g. top_prestige_1_name. */
+    private static String top(RankupGUI plugin, String rest) {
+        String[] bits = rest.split("_", 3);
+        if (bits.length < 3 || !com.kazumiii.rankupgui.top.Leaderboards.BOARDS.contains(bits[0])) return null;
+        int position;
+        try { position = Integer.parseInt(bits[1]); } catch (NumberFormatException e) { return null; }
+        com.kazumiii.rankupgui.top.Leaderboards.Entry e = plugin.getLeaderboards().at(bits[0], position);
+        String none = Text.color(plugin.getConfig().getString("leaderboard.empty", "&#5c5f66---"));
+        switch (bits[2]) {
+            case "name": return e == null ? none : e.name();
+            case "uuid": return e == null ? "" : e.uuid().toString();
+            case "rank": {
+                if (e == null) return none;
+                Rank r = plugin.getRanks().get(e.rank());
+                return r == null ? e.rank() : Text.color(r.display());
+            }
+            case "prestige": return e == null ? "0" : String.valueOf(e.prestige());
+            case "points": return e == null ? "0" : Text.number(e.points());
+            case "value": return e == null ? "0" : bits[0].equals("points") ? Text.number(e.points()) : String.valueOf(e.prestige());
+            default: return null;
         }
     }
 

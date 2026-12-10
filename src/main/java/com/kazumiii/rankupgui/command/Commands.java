@@ -55,6 +55,15 @@ public final class Commands implements TabExecutor {
     private void rankup(CommandSender sender, String[] args) {
         Player p = player(sender);
         if (p == null) return;
+        if (args.length > 0 && args[0].equalsIgnoreCase("auto")) {
+            if (!p.hasPermission("rankupgui.rankup.auto") || !plugin.getConfig().getBoolean("auto-rankup.enabled", true)) {
+                Lang.send(p, "no-permission");
+                return;
+            }
+            plugin.getService().toggleAuto(p);
+            Menu.refreshOpen(p);
+            return;
+        }
         if (args.length > 0 && args[0].equalsIgnoreCase("max")) {
             if (!p.hasPermission("rankupgui.rankup.max")) { Lang.send(p, "no-permission"); return; }
             plugin.getService().rankupMax(p);
@@ -132,6 +141,24 @@ public final class Commands implements TabExecutor {
                 plugin.getMenus().open(target, a[1], null);
             }
             case "menus" -> Lang.send(s, "admin.menus", "%menus%", String.join(", ", plugin.getMenus().ids()));
+            case "migrate" -> {
+                if (!plugin.getData().isShared()) { Lang.send(s, "admin.migrate-no-mysql"); return; }
+                Lang.send(s, "admin.migrate-start");
+                Tasks.async(() -> {
+                    try {
+                        int n = plugin.getData().migrateFromYaml();
+                        Tasks.global(() -> Lang.send(s, "admin.migrate-done", "%count%", n));
+                        plugin.getLeaderboards().refresh();
+                    } catch (Exception e) {
+                        plugin.getLogger().log(java.util.logging.Level.WARNING, "Migration failed", e);
+                        Tasks.global(() -> Lang.send(s, "admin.migrate-failed", "%error%", String.valueOf(e.getMessage())));
+                    }
+                });
+            }
+            case "top" -> {
+                Lang.send(s, "admin.top-refresh");
+                Tasks.async(() -> plugin.getLeaderboards().refresh());
+            }
             case "points" -> {
                 String usage = "/rgui points <player> <give|take|set> <amount>";
                 if (a.length < 4) { Lang.send(s, "admin.usage", "%usage%", usage); return; }
@@ -167,9 +194,9 @@ public final class Commands implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender s, Command command, String alias, String[] a) {
         String name = command.getName().toLowerCase(Locale.ROOT);
-        if (name.equals("rankup")) return a.length == 1 ? filter(List.of("max"), a[0]) : List.of();
+        if (name.equals("rankup")) return a.length == 1 ? filter(List.of("max", "auto"), a[0]) : List.of();
         if (!name.equals("rankupgui") || !s.hasPermission("rankupgui.admin")) return List.of();
-        if (a.length == 1) return filter(List.of("help", "reload", "info", "set", "reset", "prestige", "points", "donor", "open", "menus"), a[0]);
+        if (a.length == 1) return filter(List.of("help", "reload", "info", "set", "reset", "prestige", "points", "donor", "open", "menus", "top", "migrate"), a[0]);
         String sub = a[0].toLowerCase(Locale.ROOT);
         if (sub.equals("donor")) {
             if (a.length == 2) return filter(List.of("give", "take"), a[1]);

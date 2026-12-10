@@ -25,7 +25,7 @@ import java.util.UUID;
 public final class MenuManager {
 
     /** The built-in menus copied on first start. */
-    public static final String[] DEFAULTS = {"ranks", "rankup-confirm", "prestige", "donor", "profile", "prestige-shop"};
+    public static final String[] DEFAULTS = {"ranks", "rankup-confirm", "prestige", "donor", "profile", "prestige-shop", "confirm", "leaderboard", "leaderboard-points"};
 
     private final RankupGUI plugin;
     private final Map<String, MenuDef> menus = new LinkedHashMap<>();

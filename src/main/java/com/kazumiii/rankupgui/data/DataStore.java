@@ -1,17 +1,17 @@
 package com.kazumiii.rankupgui.data;
 
 import com.kazumiii.rankupgui.RankupGUI;
+import com.kazumiii.rankupgui.rank.Rank;
 import com.kazumiii.rankupgui.util.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -19,20 +19,48 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
 /**
- * Player files in plugins/RankupGUI/data/&lt;uuid&gt;.yml. Online players are kept in memory and saved
- * every few minutes and when they leave; offline players (admin commands) are read on demand.
+ * Player progress. Online players are kept in memory and saved every few minutes, after rank changes and
+ * when they leave; offline players (admin commands) are read on demand. Saved in YAML files or MySQL.
  */
 public final class DataStore {
 
     private final RankupGUI plugin;
-    private final File folder;
+    private final Storage storage;
     private final Map<UUID, PlayerData> online = new ConcurrentHashMap<>();
-    private final Object fileLock = new Object();
 
     public DataStore(RankupGUI plugin) {
         this.plugin = plugin;
-        this.folder = new File(plugin.getDataFolder(), "data");
-        if (!folder.exists() && !folder.mkdirs()) plugin.getLogger().warning("Couldn't create the data folder.");
+        this.storage = open(plugin);
+    }
+
+    private static int rankIndex(RankupGUI plugin, String id) {
+        Rank r = plugin.getRanks().get(id);
+        return r == null ? 0 : r.index();
+    }
+
+    private static Storage open(RankupGUI plugin) {
+        File yaml = new File(plugin.getDataFolder(), "data");
+        String type = plugin.getConfig().getString("storage.type", "yaml").toLowerCase(Locale.ROOT);
+        if (type.equals("mysql") || type.equals("mariadb")) {
+            ConfigurationSection c = plugin.getConfig().getConfigurationSection("storage.mysql");
+            try {
+                Storage s = new MysqlStorage(c == null ? plugin.getConfig().createSection("storage.mysql") : c);
+                plugin.getLogger().info("Saving player progress in MySQL.");
+                return s;
+            } catch (Throwable t) {
+                plugin.getLogger().log(Level.SEVERE, "Couldn't connect to MySQL (" + t.getMessage() + "). Check storage.mysql in config.yml."
+                        + " Using YAML files for now: progress on this server won't be shared until MySQL works.");
+            }
+        }
+        return new YamlStorage(yaml, id -> rankIndex(plugin, id));
+    }
+
+    public Storage storage() {
+        return storage;
+    }
+
+    public boolean isShared() {
+        return storage instanceof MysqlStorage;
     }
 
     /** The data of an online player (loaded on join). Never null for online players. */
@@ -44,7 +72,7 @@ public final class DataStore {
         return online.get(uuid);
     }
 
-    /** Any player, online or not. Runs the file read off the main thread. */
+    /** Any player, online or not. Reads off the main thread. */
     public CompletableFuture<PlayerData> load(OfflinePlayer player) {
         PlayerData cached = online.get(player.getUniqueId());
         if (cached != null) return CompletableFuture.completedFuture(cached);
@@ -54,26 +82,35 @@ public final class DataStore {
     }
 
     public void join(Player player) {
-        Tasks.async(() -> {
+        // On a network the server the player came from saves as they leave: give it a moment first
+        long delay = isShared() ? Math.max(0, plugin.getConfig().getLong("storage.mysql.join-delay-ticks", 20)) : 0;
+        Runnable load = () -> {
+            if (!player.isOnline()) return;
             PlayerData d = read(player.getUniqueId(), player.getName());
             d.name(player.getName());
-            PlayerData was = online.putIfAbsent(player.getUniqueId(), d);
-            if (was == null && d.fresh()) {
+            PlayerData kept = online.compute(player.getUniqueId(), (id, was) -> was == null || (!was.dirty() && !d.readFailed()) ? d : was);
+            if (kept == d && d.fresh()) {
                 d.fresh(false);
                 write(d);
                 Tasks.global(() -> plugin.getService().firstJoin(player));
             }
-        });
+        };
+        if (delay > 0) Tasks.globalLater(() -> Tasks.async(load), delay);
+        else Tasks.async(load);
     }
 
     public void quit(Player player) {
         PlayerData d = online.remove(player.getUniqueId());
-        if (d != null && d.dirty()) Tasks.async(() -> write(d));
+        if (d != null && d.dirty()) {
+            Storage.Saved s = snapshot(d);
+            Tasks.async(() -> write(d, s));
+        }
     }
 
     /** Saves a player now (async). Used after rank changes so nothing is lost on a crash. */
     public void save(PlayerData d) {
-        Tasks.async(() -> write(d));
+        Storage.Saved s = snapshot(d);
+        Tasks.async(() -> write(d, s));
     }
 
     public void saveAll(boolean sync) {
@@ -83,64 +120,76 @@ public final class DataStore {
     }
 
     private PlayerData read(UUID uuid, String name) {
-        File file = new File(folder, uuid + ".yml");
         String first = plugin.getRanks().first() == null ? "" : plugin.getRanks().first().id();
-        PlayerData d = new PlayerData(uuid, name, first);
-        if (!file.exists()) {
-            d.markDirty();
-            d.fresh(true);
+        try {
+            Storage.Saved s = storage.read(uuid);
+            if (s != null) return PlayerData.from(s, first, plugin.getRanks().get(s.rank()) != null);
+        } catch (Exception e) {
+            plugin.getLogger().log(Level.WARNING, "Couldn't read " + name + "'s progress; it won't be saved until it can be read.", e);
+            PlayerData d = new PlayerData(uuid, name, first);
+            d.readFailed(true);
             return d;
         }
-        synchronized (fileLock) {
-            YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
-            String rank = y.getString("rank", first);
-            d = new PlayerData(uuid, y.getString("name", name), plugin.getRanks().get(rank) != null ? rank : first);
-            d.loaded(y.getInt("prestige", 0), y.getLong("rank-since", System.currentTimeMillis()), y.getLong("prestige-points", 0));
-            ConfigurationSection bought = y.getConfigurationSection("purchases");
-            if (bought != null) for (String k : bought.getKeys(false)) d.purchases().put(k, bought.getInt(k));
-            d.donor().addAll(y.getStringList("donor"));
-            ConfigurationSection q = y.getConfigurationSection("quests");
-            if (q != null) for (String k : q.getKeys(false)) {
-                try {
-                    d.quests().put(Integer.parseInt(k), q.getLong(k));
-                } catch (NumberFormatException ignored) {
-                }
-            }
-            if (!rank.equals(d.rank())) d.markDirty();
-        }
+        PlayerData d = new PlayerData(uuid, name, first);
+        d.markDirty();
+        d.fresh(true);
         return d;
     }
 
+    private Storage.Saved snapshot(PlayerData d) {
+        return d.snapshot(rankIndex(plugin, d.rank()));
+    }
+
     private void write(PlayerData d) {
-        YamlConfiguration y = new YamlConfiguration();
-        y.set("name", d.name());
-        y.set("rank", d.rank());
-        y.set("rank-since", d.rankSince());
-        y.set("prestige", d.prestige());
-        y.set("prestige-points", d.points());
-        d.purchases().forEach((k, v) -> y.set("purchases." + k, v));
-        synchronized (d.donor()) {
-            y.set("donor", new ArrayList<>(d.donor()));
-        }
-        d.quests().forEach((k, v) -> y.set("quests." + k, v));
+        write(d, snapshot(d));
+    }
+
+    private void write(PlayerData d, Storage.Saved s) {
+        if (d.readFailed()) return;
         d.clean();
-        synchronized (fileLock) {
-            try {
-                y.save(new File(folder, d.uuid() + ".yml"));
-            } catch (IOException e) {
-                d.markDirty();
-                plugin.getLogger().log(Level.WARNING, "Couldn't save " + d.name(), e);
-            }
+        try {
+            storage.write(s);
+        } catch (Exception e) {
+            d.markDirty();
+            plugin.getLogger().log(Level.WARNING, "Couldn't save " + d.name(), e);
         }
     }
 
-    /** Online players' data (for leaderboards of who is online, broadcasts). */
+    /** Online players' data. */
     public Iterable<PlayerData> onlineData() {
         return online.values();
+    }
+
+    /** Snapshots of online players, for leaderboards. */
+    public List<Storage.Saved> onlineSnapshots() {
+        List<Storage.Saved> out = new ArrayList<>();
+        for (PlayerData d : online.values()) if (!d.readFailed()) out.add(snapshot(d));
+        return out;
+    }
+
+    /**
+     * Copies every YAML player file into MySQL, replacing what MySQL has for those players (online players too).
+     * Returns how many were copied, or -1 when MySQL isn't in use. Run it off the main thread.
+     */
+    public int migrateFromYaml() throws Exception {
+        if (!isShared()) return -1;
+        String first = plugin.getRanks().first() == null ? "" : plugin.getRanks().first().id();
+        int n = 0;
+        for (Storage.Saved s : new YamlStorage(new File(plugin.getDataFolder(), "data"), id -> rankIndex(plugin, id)).all()) {
+            storage.write(s);
+            if (online.containsKey(s.uuid())) online.put(s.uuid(), PlayerData.from(s, first, plugin.getRanks().get(s.rank()) != null));
+            n++;
+        }
+        return n;
     }
 
     /** Loads data for players already online (after /reload). */
     public void loadOnline() {
         for (Player p : Bukkit.getOnlinePlayers()) join(p);
+    }
+
+    public void close() {
+        saveAll(true);
+        storage.close();
     }
 }

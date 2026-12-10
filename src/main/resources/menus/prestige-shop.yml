@@ -2,6 +2,7 @@
 # [buy] <id> <price> [limit]  takes the points; the actions after it only run if the player paid.
 # [give] <reward>             gives an item from "rewards:" at the bottom of this file.
 # view-requirement "bought: <id>" shows a different item once a player owns it.
+# [confirm] <text> before [buy] asks "are you sure?" first (used on the expensive items below).
 title: "&8ᴘʀᴇѕᴛɪɢᴇ ѕʜᴏᴘ"
 rows: 6
 command: [prestigeshop, pshop]
@@ -98,6 +99,7 @@ items:
       - ""
       - "&#ffd27aClick to buy"
     actions:
+      - "[confirm] &#ffd27aBuy Starforged Armor Set for ✦ 150?"
       - "[buy] star_armor 150 1"
       - "[give] star_armor"
       - "[message] &#7bd88f✔ &#c9ccd1You bought the &#ffd27aStarforged Armor Set&#c9ccd1!"
@@ -149,6 +151,7 @@ items:
       - ""
       - "&#ffd27aClick to buy"
     actions:
+      - "[confirm] &#ffd27aBuy Starforged Wings for ✦ 200?"
       - "[buy] star_wings 200 1"
       - "[give] star_wings"
       - "[broadcast] &#ffd27a✦ %player% &#c9ccd1just unlocked the &#ffd27aStarforged Wings&#c9ccd1!"
@@ -200,6 +203,7 @@ items:
       - ""
       - "&#ffd27aClick to buy"
     actions:
+      - "[confirm] &#ffd27aBuy Fly for ✦ 250?"
       - "[buy] perk_fly 250 1"
       - "[console] lp user %player% permission set essentials.fly true"
       - "[message] &#7bd88f✔ &#c9ccd1You can now use &#ffd27a/fly&#c9ccd1!"

@@ -26,11 +26,37 @@ import java.util.Locale;
  * [buy-money] &lt;id&gt; &lt;price&gt; [limit]   the same, paid with money (Vault)
  * [give] &lt;reward&gt;            gives an item from the menu's "rewards:" section
  * [give-points] 5           [take-points] 5                     [give-money] 1000
+ * [auto-rankup]             turns /rankup auto on or off
+ * [confirm] text            asks "are you sure?" first; the actions after it run on Confirm
  * </pre>
  */
 public final class Actions {
 
     private Actions() {
+    }
+
+    /** Actions waiting for the player to press Confirm in the confirm menu. */
+    private record Pending(ConfigMenu menu, List<String> actions, Rank rank, String text, String material) {
+    }
+
+    private static final java.util.Map<java.util.UUID, Pending> PENDING = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<java.util.UUID, String> CLICKED = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Remembers the material of the item a player just clicked (shown in the confirm menu). */
+    static void clicked(Player p, org.bukkit.inventory.ItemStack item) {
+        if (item != null && item.getType() != org.bukkit.Material.AIR) CLICKED.put(p.getUniqueId(), item.getType().name());
+    }
+
+    /** %confirm_text% and %confirm_material% for the confirm menu. */
+    static String confirmValue(Player p, String key) {
+        Pending pd = PENDING.get(p.getUniqueId());
+        if (pd == null) return key.equals("confirm_material") ? "PAPER" : "";
+        return key.equals("confirm_material") ? pd.material() : pd.text();
+    }
+
+    public static void forget(Player p) {
+        PENDING.remove(p.getUniqueId());
+        CLICKED.remove(p.getUniqueId());
     }
 
     public static void sound(Player p) {
@@ -43,13 +69,47 @@ public final class Actions {
         sound(p);
         RankupGUI plugin = RankupGUI.getInstance();
         RankService s = plugin.getService();
-        for (String raw : actions) {
+        for (int index = 0; index < actions.size(); index++) {
+            String raw = actions.get(index);
             String line = raw.trim();
             String tag = line.startsWith("[") && line.indexOf(']') > 0 ? line.substring(1, line.indexOf(']')).toLowerCase(Locale.ROOT) : "player";
             String arg = line.startsWith("[") && line.indexOf(']') > 0 ? line.substring(line.indexOf(']') + 1).trim() : line;
             if (rank != null) arg = arg.replace("%rank_id%", rank.id());
             String filled = Placeholders.apply(p, arg.replace("%player%", p.getName()));
-            if ((tag.equals("buy") || tag.equals("buy-money") || tag.equals("take-points")) && !pay(p, tag, filled)) {
+            if (tag.equals("confirm")) {
+                List<String> rest = actions.subList(index + 1, actions.size());
+                // Check the price first, so nobody confirms something they can't afford
+                for (String next : rest) {
+                    String nt = next.trim();
+                    if (!nt.startsWith("[") || nt.indexOf(']') < 0) continue;
+                    String t = nt.substring(1, nt.indexOf(']')).toLowerCase(Locale.ROOT);
+                    if (t.equals("buy") || t.equals("buy-money") || t.equals("take-points")) {
+                        String a2 = Placeholders.apply(p, nt.substring(nt.indexOf(']') + 1).trim().replace("%player%", p.getName()));
+                        if (!pay(p, t, a2, true)) return;
+                        break;
+                    }
+                }
+                if (!plugin.getMenus().exists("confirm")) continue; // no confirm menu: just go ahead
+                PENDING.put(p.getUniqueId(), new Pending(menu, new java.util.ArrayList<>(rest), rank, Text.color(filled),
+                        CLICKED.getOrDefault(p.getUniqueId(), "PAPER")));
+                plugin.getMenus().open(p, "confirm", menu == null ? null : menu.def().id);
+                return;
+            }
+            if (tag.equals("confirm-yes")) {
+                Pending pd = PENDING.remove(p.getUniqueId());
+                if (pd == null) { Tasks.entity(p, p::closeInventory); return; }
+                boolean moves = pd.actions().stream().map(x -> x.trim().toLowerCase(Locale.ROOT))
+                        .anyMatch(x -> x.startsWith("[close]") || x.startsWith("[open]") || x.startsWith("[back]"));
+                run(p, pd.menu(), pd.actions(), pd.rank());
+                if (!moves) plugin.getMenus().back(p);
+                return;
+            }
+            if (tag.equals("confirm-no")) {
+                PENDING.remove(p.getUniqueId());
+                plugin.getMenus().back(p);
+                return;
+            }
+            if ((tag.equals("buy") || tag.equals("buy-money") || tag.equals("take-points")) && !pay(p, tag, filled, false)) {
                 Menu.refreshOpen(p);
                 return; // not bought: skip the rest of this click's actions
             }
@@ -86,6 +146,11 @@ public final class Actions {
                     }
                 }
                 case "prestige" -> { s.prestige(p); Menu.refreshOpen(p); }
+                case "auto-rankup" -> {
+                    if (p.hasPermission("rankupgui.rankup.auto") && plugin.getConfig().getBoolean("auto-rankup.enabled", true)) s.toggleAuto(p);
+                    else Lang.send(p, "no-permission");
+                    Menu.refreshOpen(p);
+                }
                 case "buy-donor" -> {
                     Rank r = filled.isBlank() ? rank : plugin.getRanks().get(filled);
                     if (r != null && r.donor()) { s.buyDonor(p, r); Menu.refreshOpen(p); }
@@ -115,7 +180,7 @@ public final class Actions {
     }
 
     /** [buy] id price [limit], [buy-money] id price [limit] or [take-points] n. True if the player paid. */
-    private static boolean pay(Player p, String tag, String arg) {
+    private static boolean pay(Player p, String tag, String arg, boolean check) {
         RankupGUI plugin = RankupGUI.getInstance();
         PlayerData d = plugin.getData().get(p);
         String[] bits = arg.trim().split("\\s+");
@@ -126,6 +191,7 @@ public final class Actions {
                 Lang.send(p, "shop.not-enough", "%price%", Text.number(n), "%currency%", plugin.getService().currency(), "%missing%", Text.number(n - d.points()));
                 return false;
             }
+            if (check) return true;
             d.points(d.points() - n);
             return true;
         }
@@ -148,6 +214,7 @@ public final class Actions {
                 p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.6f, 1f);
                 return false;
             }
+            if (check) return true;
             d.points(d.points() - price);
         } else {
             if (plugin.economy() == null) { Lang.send(p, "shop.no-economy"); return false; }
@@ -157,6 +224,7 @@ public final class Actions {
                 p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.6f, 1f);
                 return false;
             }
+            if (check) return true;
             String err = plugin.economy().withdraw(p, price);
             if (err != null) { p.sendMessage(Text.color("&#ff6b6b" + err)); return false; }
         }

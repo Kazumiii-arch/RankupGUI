@@ -45,6 +45,7 @@ public final class ConfigMenu extends Menu {
             switch (it.kind()) {
                 case RANKS -> drawRanks(it, d);
                 case DONOR_RANKS -> drawDonors(it, d);
+                case LEADERBOARD -> drawBoard(it);
                 case NEXT_PAGE -> { if (page + 1 < pages()) plain(it, () -> { page++; refresh(); }); }
                 case PREVIOUS_PAGE -> { if (page > 0) plain(it, () -> { page--; refresh(); }); }
                 default -> plain(it, null);
@@ -129,6 +130,33 @@ public final class ConfigMenu extends Menu {
                 else Actions.run(player, this, pick(it, click).isEmpty() ? List.of("[buy-donor]") : pick(it, click), r);
             });
         }
+    }
+
+    // ------------------------------------------------------------------ leaderboards
+
+    /** Places from "from" on, one per slot, with the "entry" look (or "empty" for places nobody has yet). */
+    private void drawBoard(MenuDef.Item it) {
+        for (int i = 0; i < it.slots().size(); i++) {
+            int position = it.from() + i;
+            com.kazumiii.rankupgui.top.Leaderboards.Entry e = plugin().getLeaderboards().at(it.board(), position);
+            MenuDef.Look look = it.looks().get(e == null ? "empty" : "entry");
+            if (look == null) continue;
+            List<String> lore = new ArrayList<>();
+            for (String l : look.lore()) lore.add(fillEntry(l, e, position));
+            set(it.slots().get(i), ItemBuilder.build(player, fillEntry(look.material(), e, position), fillEntry(look.name(), e, position),
+                    lore, 1, look.model(), look.glow() || position == 1), it.actions().isEmpty() ? null : click -> Actions.run(player, this, pick(it, click), null));
+        }
+    }
+
+    private String fillEntry(String text, com.kazumiii.rankupgui.top.Leaderboards.Entry e, int position) {
+        if (text == null) return null;
+        Rank r = e == null ? null : plugin().getRanks().get(e.rank());
+        return fill(text.replace("%top_position%", String.valueOf(position))
+                .replace("%top_name%", e == null ? "" : e.name())
+                .replace("%top_uuid%", e == null ? "" : e.uuid().toString())
+                .replace("%top_rank%", r == null ? (e == null ? "" : e.rank()) : r.display())
+                .replace("%top_prestige%", e == null ? "0" : String.valueOf(e.prestige()))
+                .replace("%top_points%", e == null ? "0" : Text.number(e.points())));
     }
 
     /** One rank's item, with %requirements%, %perks% and %description% turned into lore lines. */

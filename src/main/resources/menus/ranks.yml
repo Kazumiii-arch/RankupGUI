@@ -5,9 +5,12 @@
 # Clicks:    actions / left-actions / right-actions:
 #            [player] cmd  [console] cmd  [message] text  [broadcast] text  [open] menu  [back]  [close]
 #            [refresh]  [rankup]  [rankup-max]  [confirm-rankup]  [prestige]  [buy-donor] id  [sound] NAME 1 1
+#            [auto-rankup]  [confirm] text  [buy] id price [limit]  [buy-money] id price [limit]  [give] reward
+#            [give-points] n  [take-points] n  [give-money] n   (see prestige-shop.yml)
 # Show only: view-requirement: ["permission: x", "rank-at-least: knight", "donor: vip", "max-rank",
-#            "prestige-at-least: 1", "placeholder: %vault_eco_balance% >= 1000"]  ("!" in front flips it)
-# Special:   type: ranks (the rank path), donor-ranks, next-page, previous-page
+#            "prestige-at-least: 1", "points-at-least: 50", "bought: id", "auto-rankup",
+#            "placeholder: %vault_eco_balance% >= 1000"]  ("!" in front flips it)
+# Special:   type: ranks (the rank path), donor-ranks, leaderboard, next-page, previous-page
 # Placeholders: %rank_display% %next_rank_display% %progress% %progress_bar% %prestige% %prestige_tag% %balance% + PlaceholderAPI
 
 title: "&8ʀᴀɴᴋѕ &7· &8ᴘᴀɢᴇ %page%"
@@ -41,6 +44,41 @@ items:
       - ""
       - "&#9ec5ffClick &#8a8f98to see your next rank"
     actions: ["[confirm-rankup]"]
+
+  top:
+    material: GOLDEN_HELMET
+    slot: 2
+    name: "&#ffd27a&lTop players"
+    lore:
+      - "&#8a8f98You're &#ffd27a#%position_prestige% &#8a8f98on the board"
+      - ""
+      - "&#ffd27aClick to open"
+    actions: ["[open] leaderboard"]
+
+  auto-on:
+    material: LIME_DYE
+    slot: 6
+    priority: 1
+    view-requirement: ["permission: rankupgui.rankup.auto", "auto-rankup"]
+    name: "&#9ec5ff&lAuto rank up &#5c5f66· %auto_rankup%"
+    lore:
+      - "&#8a8f98You rank up by yourself as soon"
+      - "&#8a8f98as you meet the requirements."
+      - ""
+      - "&#9ec5ffClick to turn it off"
+    actions: ["[auto-rankup]"]
+
+  auto-off:
+    material: GRAY_DYE
+    slot: 6
+    view-requirement: ["permission: rankupgui.rankup.auto", "!auto-rankup"]
+    name: "&#9ec5ff&lAuto rank up &#5c5f66· %auto_rankup%"
+    lore:
+      - "&#8a8f98Rank up by yourself as soon"
+      - "&#8a8f98as you meet the requirements."
+      - ""
+      - "&#9ec5ffClick to turn it on"
+    actions: ["[auto-rankup]"]
 
   path:
     type: ranks
