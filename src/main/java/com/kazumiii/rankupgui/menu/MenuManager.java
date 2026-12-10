@@ -39,20 +39,9 @@ public final class MenuManager {
     public void load() {
         File folder = new File(plugin.getDataFolder(), "menus");
         folder.mkdirs();
-        // Each default menu is written once; one a server owner deleted stays deleted
-        File installed = new File(plugin.getDataFolder(), "menus-installed.yml");
-        org.bukkit.configuration.file.YamlConfiguration done = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(installed);
-        java.util.List<String> list = new java.util.ArrayList<>(done.getStringList("installed"));
+        // A missing default menu is written again: delete one to get the newest version
         for (String id : DEFAULTS) {
-            if (list.contains(id)) continue;
             if (!new File(folder, id + ".yml").exists()) plugin.saveResource("menus/" + id + ".yml", false);
-            list.add(id);
-        }
-        done.set("installed", list);
-        try {
-            done.save(installed);
-        } catch (java.io.IOException e) {
-            plugin.getLogger().warning("Couldn't save menus-installed.yml");
         }
         menus.clear();
         File[] files = folder.listFiles((dir, name) -> name.endsWith(".yml"));
