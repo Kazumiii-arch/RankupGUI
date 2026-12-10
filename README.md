@@ -16,6 +16,10 @@ sell donor ranks, prestige, and build your own menus like DeluxeMenus. By [Voltz
 - **Prestige**: start again at the first rank with a tag, up to a max you choose; costs scale per prestige.
 - **Prestige shop**: every prestige pays out prestige points. Players spend them in `/prestigeshop` on
   exclusive gear, armor sets, perks and supplies, with one-time or limited buys. Build your own shops the same way.
+- **Auto rank up**: players turn on `/rankup auto` (or the switch in `/ranks`) and rank up the moment they're ready.
+- **Leaderboards**: `/ranktop` and `/pointstop` with a podium of player heads, placeholders for holograms and
+  scoreboards, and each player's own place.
+- **Networks**: keep progress in MySQL / MariaDB and share it across every server of a BungeeCord or Velocity network.
 - **LuckPerms**: groups and prefixes are created for you, and players move between groups as they rank up.
 - **Your own menus**: every GUI is a file in `menus/` with its own command, items, slots, lore,
   click actions and view requirements. Make shops, warps or profiles, not just rank menus.
@@ -36,7 +40,10 @@ sell donor ranks, prestige, and build your own menus like DeluxeMenus. By [Voltz
 | `/ranks` | Open the rank path | `rankupgui.ranks` (everyone) |
 | `/rankup` | Rank up (with a confirm screen) | `rankupgui.rankup` (everyone) |
 | `/rankup max` | Rank up as far as you can | `rankupgui.rankup.max` (everyone) |
+| `/rankup auto` | Turn auto rank up on or off | `rankupgui.rankup.auto` (everyone) |
 | `/prestige` | Prestige after the last rank | `rankupgui.prestige` (everyone) |
+| `/prestigeshop` | Spend prestige points | everyone |
+| `/ranktop`, `/pointstop` | Leaderboards | everyone |
 | `/rgui reload` | Reload config, ranks and menus | `rankupgui.admin` |
 | `/rgui info <player>` | A player's rank, prestige and donor ranks | `rankupgui.admin` |
 | `/rgui set <player> <rank> [-commands]` | Set a rank | `rankupgui.admin` |
@@ -45,6 +52,8 @@ sell donor ranks, prestige, and build your own menus like DeluxeMenus. By [Voltz
 | `/rgui points <player> <give\|take\|set> <n>` | Prestige points | `rankupgui.admin` |
 | `/rgui donor <give\|take> <player> <rank>` | Donor ranks (use this in your store) | `rankupgui.admin` |
 | `/rgui open <menu> [player]` | Open any menu | `rankupgui.admin` |
+| `/rgui top` | Update the leaderboards now | `rankupgui.admin` |
+| `/rgui migrate` | Copy YAML player files into MySQL | `rankupgui.admin` |
 
 ## A rank in ranks.yml
 
@@ -93,15 +102,32 @@ can't pay, or already bought it `limit` times, nothing after it runs. Then `[giv
 from the menu's `rewards:` section (name, lore, enchantments, unbreakable, model data, or several `items:` at once).
 Also `[give-points] n`, `[take-points] n` and `[give-money] n`. See `menus/prestige-shop.yml`.
 
+`[confirm] text` opens `menus/confirm.yml` first: the actions after it only run when the player clicks Confirm.
+Put it before a `[buy]` and players who can't afford it are told straight away. `[auto-rankup]` flips auto rank up.
+
+Leaderboard items: `type: leaderboard`, `board: prestige` or `points`, `from: 1` (the first place shown), one place
+per slot, with an `entry` look and an `empty` look. In them: `%top_position%`, `%top_name%`, `%top_uuid%`
+(use `material: head-%top_uuid%`), `%top_rank%`, `%top_prestige%`, `%top_points%`. See `menus/leaderboard.yml`.
+
 View requirements: `permission: node`, `rank: id`, `rank-at-least: id`, `prestige-at-least: n`, `donor: id`,
-`max-rank`, `points-at-least: n`, `bought: id` (or `bought: id 3`), `placeholder: %x% >= 10` (also `>`, `<`, `<=`, `==`, `!=`). Put `!` in front to flip one.
+`max-rank`, `auto-rankup`, `points-at-least: n`, `bought: id` (or `bought: id 3`), `placeholder: %x% >= 10` (also `>`, `<`, `<=`, `==`, `!=`). Put `!` in front to flip one.
 
 ## Placeholders
 
 `%rankupgui_rank%`, `_rank_display`, `_rank_prefix`, `_rank_number`, `_ranks_total`, `_next_rank`,
 `_next_rank_display`, `_progress`, `_progress_bar`, `_prestige`, `_prestige_tag`, `_donor_display`,
 `_donor_prefix`, `_full_prefix`, `_is_max`, `_balance`, `_points`, `_points_short`, `_points_name`,
-`_points_next_prestige`, `_bought_<id>`. Inside menus you can leave out `rankupgui_`.
+`_points_next_prestige`, `_bought_<id>`, `_auto_rankup`, `_position_prestige`, `_position_points`.
+Leaderboards: `%rankupgui_top_<prestige|points>_<place>_<name|rank|prestige|points|value|uuid>%`,
+e.g. `%rankupgui_top_prestige_1_name%`. Inside menus you can leave out `rankupgui_`.
+
+## Networks (MySQL)
+
+1. In `config.yml` set `storage.type: mysql` and fill in `storage.mysql` on every server, all pointing at the same database.
+2. Restart. The server downloads the MySQL driver by itself the first time.
+3. Moving from YAML? Run `/rgui migrate` once on the server that has the player files, ideally with nobody online.
+
+Use the same `ranks.yml` on every server. LuckPerms should share its own database too, so rank groups follow players.
 
 ## Stats and updates
 
