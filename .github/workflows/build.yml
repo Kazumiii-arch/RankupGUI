@@ -1,0 +1,39 @@
+# Builds the plugin on every push and pull request to main.
+# The finished jar can be downloaded from the run's "Artifacts" section.
+name: Build RankupGUI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      # The repo has no Gradle wrapper, so a fixed Gradle version is installed here.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Build with Gradle
+        run: gradle build --no-daemon
+
+      - name: Upload plugin jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: RankupGUI-Plugin
+          path: build/libs/RankupGUI-*.jar

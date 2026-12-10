@@ -1,0 +1,98 @@
+# Rankup GUI messages · hex colors &#RRGGBB and <gradient:#a:#b>Text</gradient> · "" = off
+
+no-permission: "&#ff6b6bYou don't have permission to do that."
+
+rankup:
+  done: "&#7bd88f✔ &#c9ccd1You ranked up to %rank%&#c9ccd1!"
+  next-hint: "&#8a8f98Next up: %rank% &#5c5f66· &#8a8f98open &#9ec5ff/ranks"
+  last-hint: "&#ffd27a✦ &#c9ccd1You reached the last rank! Type &#ffd27a/prestige &#c9ccd1to start again stronger."
+  broadcast: "&#9ec5ff%player% &#c9ccd1ranked up to %rank%&#c9ccd1!"
+  title: "<gradient:#4a8dff:#9ec5ff>&lRANK UP</gradient>"
+  subtitle: "%rank%"
+  not-ready: "&#ff6b6bNot yet! &#c9ccd1You still need for %rank%&#c9ccd1:"
+  missing-line: "  &#ff6b6b✘ &#c9ccd1%requirement% &#5c5f66(%progress%)"
+  payment-failed: "&#ff6b6bThe payment failed, nothing was taken. Try again."
+  max: "&#7bd88fYou're already at the highest rank!"
+  max-prestige: "&#ffd27aYou're at the last rank. Type /prestige to start again stronger!"
+  max-done: "&#7bd88f✔ &#c9ccd1Ranked up &#9ec5ff%count%x&#c9ccd1: %from% &#5c5f66→ %rank%"
+
+prestige:
+  done: "&#ffd27a✦ &#c9ccd1You prestiged! You're now %tag%&#c9ccd1and back at the first rank."
+  broadcast: "&#ffd27a%player% &#c9ccd1reached &#ffd27aPrestige %prestige%&#c9ccd1!"
+  not-last: "&#ff6b6bReach %rank% &#ff6b6bfirst."
+  not-ready: "&#ff6b6bNot yet! &#c9ccd1To prestige you still need:"
+  max: "&#7bd88fYou reached the highest prestige!"
+  disabled: "&#ff6b6bPrestige is turned off on this server."
+
+donor:
+  received: "&#ffd27a✦ &#c9ccd1You got the %rank% &#c9ccd1rank! Thank you for the support."
+  broadcast: "&#ffd27a%player% &#c9ccd1is now %rank%&#c9ccd1! Thank you for supporting the server."
+  owned: "&#7bd88fYou already have this rank."
+  store: "&#c9ccd1Get %rank% &#c9ccd1at our store: &#9ec5ff%url%"
+  not-enough: "&#ff6b6bThat costs %price%. &#8a8f98You have %balance%."
+  store-price: "Store only"
+
+quest:
+  complete: "&#7bd88f✔ &#c9ccd1Done: %requirement%"
+  ready: "&#ffd27a✦ &#c9ccd1You're ready to rank up to %rank%&#c9ccd1! Type &#9ec5ff/rankup"
+  actionbar: "&#c9ccd1%requirement%  &#9ec5ff%progress%"
+
+requirement:
+  met: "&#7bd88f✔"
+  unmet: "&#ff6b6b✘"
+  done-word: "done"
+  missing-word: "missing"
+  no-economy: "free"
+  money: "Money"
+  playtime: "Play for %amount% minutes"
+  level: "Reach level %amount%"
+  items: "Have %amount% %target%"
+  statistic: "%amount% %target%"
+  placeholder: "Reach %amount%"
+  permission: "Special access"
+  break-block: "Mine %amount% %target% blocks"
+  place-block: "Place %amount% %target% blocks"
+  kill-mob: "Defeat %amount% %target% mobs"
+  kill-player: "Defeat %amount% players"
+  fish: "Catch %amount% fish"
+  craft: "Craft %amount% %target% items"
+  eat: "Eat %amount% %target% food"
+  breed: "Breed %amount% %target% animals"
+  enchant: "Enchant %amount% items"
+  harvest: "Harvest %amount% grown %target% crops"
+  walk: "Travel %amount% blocks"
+  tame: "Tame %amount% %target% animals"
+
+menu:
+  unknown: "&#ff6b6bThere's no menu called '%menu%'."
+
+update:
+  available: "&#ffd27a✦ Rankup GUI &#ffd27a%latest% &#c9ccd1is out &#8a8f98(you have %current%)&#c9ccd1. Get it at &#9ec5ffwww.voltzstudio.online"
+
+admin:
+  reloaded: "&#7bd88f✔ &#c9ccd1Reloaded: &#9ec5ff%ranks% &#c9ccd1ranks, &#9ec5ff%donors% &#c9ccd1donor ranks, &#9ec5ff%menus% &#c9ccd1menus."
+  info: "&#9ec5ff%player% &#5c5f66· &#c9ccd1rank %rank% &#5c5f66· &#c9ccd1next %next% &#5c5f66· &#c9ccd1prestige &#9ec5ff%prestige% &#5c5f66· &#c9ccd1donor &#9ec5ff%donor%"
+  usage: "&#c9ccd1Usage: &#9ec5ff%usage%"
+  unknown-rank: "&#ff6b6bThere's no rank called '%rank%'."
+  set: "&#7bd88f✔ &#c9ccd1%player% is now %rank%&#c9ccd1."
+  reset: "&#7bd88f✔ &#c9ccd1%player% is back at the first rank with no prestige."
+  prestige: "&#7bd88f✔ &#c9ccd1%player% is now prestige &#9ec5ff%prestige%&#c9ccd1."
+  donor-given: "&#7bd88f✔ &#c9ccd1Gave %rank% &#c9ccd1to %player%."
+  donor-taken: "&#7bd88f✔ &#c9ccd1Took %rank% &#c9ccd1from %player%."
+  donor-already: "&#ffd27a%player% already has %rank%&#ffd27a."
+  donor-none: "&#ffd27a%player% doesn't have %rank%&#ffd27a."
+  player-offline: "&#ff6b6b%player% isn't online."
+  never-played: "&#ff6b6b%player% has never played here."
+  menus: "&#c9ccd1Menus: &#9ec5ff%menus%"
+  help:
+    - ""
+    - "  <gradient:#4a8dff:#9ec5ff>&lRankup GUI</gradient> &#5c5f66· &#8a8f98admin commands"
+    - "  &#9ec5ff/rgui reload &#8a8f98Reload config, ranks and menus"
+    - "  &#9ec5ff/rgui info <player> &#8a8f98See a player's rank"
+    - "  &#9ec5ff/rgui set <player> <rank> &#8a8f98Set a rank (add -commands to run its rewards)"
+    - "  &#9ec5ff/rgui reset <player> &#8a8f98Back to the first rank, no prestige"
+    - "  &#9ec5ff/rgui prestige <player> <number> &#8a8f98Set prestige"
+    - "  &#9ec5ff/rgui donor <give|take> <player> <rank> &#8a8f98Donor ranks (use in your store)"
+    - "  &#9ec5ff/rgui open <menu> [player] &#8a8f98Open any menu"
+    - "  &#9ec5ff/rgui menus &#8a8f98List menus"
+    - ""

@@ -1,0 +1,44 @@
+name: RankupGUI
+version: '${version}'
+main: com.kazumiii.rankupgui.RankupGUI
+api-version: '1.20'
+folia-supported: true
+author: Kazumiii
+website: https://www.voltzstudio.online
+description: Rank up with requirements and quests, donor ranks, prestige and fully custom GUIs.
+softdepend: [Vault, PlaceholderAPI, LuckPerms]
+
+commands:
+  rankup:
+    description: Rank up to the next rank.
+    usage: /rankup [max]
+    permission: rankupgui.rankup
+  ranks:
+    description: Open the ranks menu.
+    usage: /ranks
+    permission: rankupgui.ranks
+  prestige:
+    description: Prestige after the last rank.
+    usage: /prestige
+    permission: rankupgui.prestige
+  rankupgui:
+    description: Rankup GUI admin commands.
+    usage: /rankupgui help
+    aliases: [rgui]
+
+permissions:
+  rankupgui.rankup:
+    description: Use /rankup.
+    default: true
+  rankupgui.rankup.max:
+    description: Use /rankup max.
+    default: true
+  rankupgui.ranks:
+    description: Open /ranks.
+    default: true
+  rankupgui.prestige:
+    description: Use /prestige.
+    default: true
+  rankupgui.admin:
+    description: Admin commands, reloads and update notices.
+    default: op

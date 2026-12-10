@@ -1,0 +1,61 @@
+# ─────────────────────────────────────────────
+#  Rankup GUI · Voltz Studio
+#  Ranks: ranks.yml   Menus: menus/   Texts: messages.yml
+# ─────────────────────────────────────────────
+
+prefix: "<gradient:#4a8dff:#9ec5ff>&lRanks</gradient> &#5c5f66» &#c9ccd1"
+
+rankup:
+  confirm-menu: true          # /rankup opens a confirm screen first
+
+prestige:
+  enabled: true
+  max: 10                     # 0 = no limit
+  cost-multiplier: 0.25       # money costs go up 25% per prestige
+  confirm-menu: true
+  broadcast: true
+  tag: "&8[&#9ec5ff✦%prestige%&8] "
+  commands:                   # run on every prestige. %player%
+    - "[message] &#7bd88f+ Permanent prestige bonus unlocked!"
+
+donor:
+  broadcast: true
+  store-url: "https://your-store.tebex.io"
+
+luckperms:
+  enabled: true
+  auto-setup: true            # creates the rank groups and prefixes once
+  remove-previous-group: true
+  add-command: "lp user %player% parent add %group%"
+  remove-command: "lp user %player% parent remove %group%"
+
+quests:
+  actionbar: true
+  ignore-placed-blocks: true
+  ignore-spawner-mobs: true
+  count-creative: false
+  disabled-worlds: []
+
+effects:
+  title: true
+  sound: true
+  firework: true
+  broadcast: true
+
+menus:
+  ranks-menu: ranks
+  click-sound: true
+  hide-locked-requirements: false
+
+progress-bar:
+  length: 10
+  symbol: "■"
+  done: "&#4a8dff"
+  left: "&#3a4256"
+
+placeholders:
+  max-rank: "&#7bd88fMax rank"
+
+autosave-minutes: 5
+update-notify: true
+stats: true                   # anonymous: server version and player count only

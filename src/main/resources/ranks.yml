@@ -1,0 +1,225 @@
+# ─────────────────────────────────────────────
+#  Rankup GUI ranks · players climb them top to bottom
+# ─────────────────────────────────────────────
+# Requirement types:
+#   money, playtime (minutes), level, items (material), statistic (any Minecraft statistic),
+#   placeholder (any PlaceholderAPI number), permission (node)
+#   Rank quests, counted from the moment the player reaches the rank:
+#   break_block, place_block, kill_mob, kill_player, fish, craft, eat, breed, enchant, harvest, walk, tame
+# Options: amount, name (shown in menus), targets: [STONE, DEEPSLATE], take: true (money is always taken)
+# commands: "[console] ..." (default), "[player] ...", "[message] ..." · %player%
+
+ranks:
+  novice:
+    display: "&#a0a7b4Novice"
+    prefix: "&8[&#a0a7b4Novice&8] "
+    icon: WOODEN_SWORD
+    group: novice
+    description:
+      - "&#8a8f98Everyone starts here."
+    perks:
+      - "/ranks and /rankup"
+
+  apprentice:
+    display: "&#7bd88fApprentice"
+    prefix: "&8[&#7bd88fApprentice&8] "
+    icon: STONE_PICKAXE
+    group: apprentice
+    description:
+      - "&#8a8f98Your first step up."
+    perks:
+      - "16 Bread on rank up"
+      - "&#7bd88fApprentice &#c9ccd1chat tag"
+    requirements:
+      - { type: money, amount: 2500 }
+      - { type: playtime, amount: 30, name: "Play for 30 minutes" }
+      - { type: break_block, amount: 250, name: "Mine 250 blocks" }
+    commands:
+      - "give %player% bread 16"
+
+  explorer:
+    display: "&#5fd3c8Explorer"
+    prefix: "&8[&#5fd3c8Explorer&8] "
+    icon: COMPASS
+    group: explorer
+    description:
+      - "&#8a8f98See what the world has to offer."
+    perks:
+      - "8 Ender Pearls on rank up"
+    requirements:
+      - { type: money, amount: 7500 }
+      - { type: playtime, amount: 90, name: "Play for 1.5 hours" }
+      - { type: walk, amount: 5000, name: "Travel 5,000 blocks" }
+    commands:
+      - "give %player% ender_pearl 8"
+
+  miner:
+    display: "&#6ec1ffMiner"
+    prefix: "&8[&#6ec1ffMiner&8] "
+    icon: IRON_PICKAXE
+    group: miner
+    description:
+      - "&#8a8f98Dig deep and come back richer."
+    perks:
+      - "An iron pickaxe on rank up"
+    requirements:
+      - { type: money, amount: 15000 }
+      - { type: break_block, amount: 750, targets: [STONE, DEEPSLATE, COBBLESTONE, COBBLED_DEEPSLATE, TUFF, ANDESITE, DIORITE, GRANITE], name: "Mine 750 stone" }
+      - { type: break_block, amount: 32, targets: [IRON_ORE, DEEPSLATE_IRON_ORE], name: "Mine 32 iron ore" }
+    commands:
+      - "give %player% iron_pickaxe 1"
+
+  adventurer:
+    display: "&#4a8dffAdventurer"
+    prefix: "&8[&#4a8dffAdventurer&8] "
+    icon: MAP
+    group: adventurer
+    description:
+      - "&#8a8f98The night doesn't scare you anymore."
+    perks:
+      - "3 Golden Apples on rank up"
+    requirements:
+      - { type: money, amount: 30000 }
+      - { type: kill_mob, amount: 100, name: "Defeat 100 mobs" }
+      - { type: level, amount: 15, name: "Reach level 15" }
+    commands:
+      - "give %player% golden_apple 3"
+
+  knight:
+    display: "&#8f8bff&lKnight"
+    prefix: "&8[&#8f8bffKnight&8] "
+    icon: IRON_SWORD
+    group: knight
+    description:
+      - "&#8a8f98Sworn to protect the server."
+    perks:
+      - "&#8f8bffKnight &#c9ccd1chat color"
+      - "Full iron armor on rank up"
+    requirements:
+      - { type: money, amount: 60000 }
+      - { type: playtime, amount: 360, name: "Play for 6 hours" }
+      - { type: kill_mob, amount: 75, targets: [ZOMBIE, SKELETON, CREEPER, SPIDER], name: "Defeat 75 hostile mobs" }
+      - { type: craft, amount: 64, name: "Craft 64 items" }
+    commands:
+      - "give %player% iron_helmet 1"
+      - "give %player% iron_chestplate 1"
+      - "give %player% iron_leggings 1"
+      - "give %player% iron_boots 1"
+
+  champion:
+    display: "&#c08bff&lChampion"
+    prefix: "&8[&#c08bffChampion&8] "
+    icon: GOLDEN_SWORD
+    group: champion
+    description:
+      - "&#8a8f98Few make it this far."
+    perks:
+      - "16 Experience Bottles on rank up"
+    requirements:
+      - { type: money, amount: 100000 }
+      - { type: fish, amount: 50, name: "Catch 50 fish" }
+      - { type: enchant, amount: 10, name: "Enchant 10 items" }
+    commands:
+      - "give %player% experience_bottle 16"
+
+  hero:
+    display: "&#ff8fc8&lHero"
+    prefix: "&8[&#ff8fc8Hero&8] "
+    icon: DIAMOND_SWORD
+    group: hero
+    description:
+      - "&#8a8f98Players look up to you."
+    perks:
+      - "4 Diamonds on rank up"
+    requirements:
+      - { type: money, amount: 175000 }
+      - { type: playtime, amount: 720, name: "Play for 12 hours" }
+      - { type: break_block, amount: 24, targets: [DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE], name: "Mine 24 diamond ore" }
+      - { type: breed, amount: 25, name: "Breed 25 animals" }
+    commands:
+      - "give %player% diamond 4"
+
+  master:
+    display: "&#ffb347&lMaster"
+    prefix: "&8[&#ffb347Master&8] "
+    icon: DIAMOND_CHESTPLATE
+    group: master
+    description:
+      - "&#8a8f98You know every corner of this world."
+    perks:
+      - "A Totem of Undying on rank up"
+    requirements:
+      - { type: money, amount: 300000 }
+      - { type: level, amount: 30, name: "Reach level 30" }
+      - { type: harvest, amount: 500, name: "Harvest 500 grown crops" }
+    commands:
+      - "give %player% totem_of_undying 1"
+
+  legend:
+    display: "<gradient:#ffd27a:#ff8f5a>&lLegend</gradient>"
+    prefix: "&8[<gradient:#ffd27a:#ff8f5a>Legend</gradient>&8] "
+    icon: NETHER_STAR
+    group: legend
+    description:
+      - "&#8a8f98The top of the path. Prestige to go again."
+    perks:
+      - "&#ffd27aLegend &#c9ccd1gradient tag"
+      - "A Netherite Ingot on rank up"
+    requirements:
+      - { type: money, amount: 500000 }
+      - { type: playtime, amount: 1440, name: "Play for 24 hours" }
+      - { type: kill_mob, amount: 300, name: "Defeat 300 mobs" }
+      - { type: items, material: DIAMOND, amount: 16, take: true, name: "Hand in 16 diamonds" }
+    commands:
+      - "give %player% netherite_ingot 1"
+
+# What a player needs to prestige (after the last rank). Money is multiplied per prestige too.
+prestige:
+  requirements:
+    - { type: money, amount: 1000000 }
+
+# Ranks players get from your store (/rgui donor give %player% vip) or buy with money (price).
+# price: 0 = store only. They stack with the rank path: a player can be Knight and VIP at the same time.
+donor-ranks:
+  vip:
+    display: "&#7bd88f&lVIP"
+    prefix: "&8[&#7bd88fVIP&8] "
+    icon: EMERALD
+    group: vip
+    price: 250000
+    perks:
+      - "&#7bd88fVIP &#c9ccd1chat tag"
+      - "/hat and /workbench"
+      - "2 extra homes"
+    commands:
+      - "[message] &#7bd88fThanks for supporting the server!"
+  vip_plus:
+    display: "&#5fd3c8&lVIP&#ffd27a&l+"
+    prefix: "&8[&#5fd3c8VIP&#ffd27a+&8] "
+    icon: DIAMOND
+    group: vip_plus
+    price: 0
+    perks:
+      - "Everything in VIP"
+      - "/fly in the lobby"
+      - "5 extra homes"
+  mvp:
+    display: "&#4a8dff&lMVP"
+    prefix: "&8[&#4a8dffMVP&8] "
+    icon: AMETHYST_SHARD
+    group: mvp
+    price: 0
+    perks:
+      - "Everything in VIP+"
+      - "/nick and colored chat"
+      - "A monthly crate key"
+  mvp_plus:
+    display: "<gradient:#ffd27a:#ff8f5a>&lMVP+</gradient>"
+    prefix: "&8[<gradient:#ffd27a:#ff8f5a>MVP+</gradient>&8] "
+    icon: NETHER_STAR
+    group: mvp_plus
+    price: 0
+    perks:
+      - "Everything in MVP"
+      - "Particle trails"
+      - "Priority queue"

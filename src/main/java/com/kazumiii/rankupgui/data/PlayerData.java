@@ -1,0 +1,68 @@
+package com.kazumiii.rankupgui.data;
+
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** One player's progress: their rank, prestige, donor ranks and rank-quest counters. */
+public final class PlayerData {
+
+    private final UUID uuid;
+    private volatile String name;
+    private volatile String rank;
+    private volatile int prestige;
+    private volatile long rankSince;
+    private final Set<String> donor = Collections.synchronizedSet(new LinkedHashSet<>());
+    /** Rank-quest progress for the current rank: requirement index -> amount. Cleared on rank up. */
+    private final Map<Integer, Long> quests = new ConcurrentHashMap<>();
+    private volatile boolean dirty;
+    private volatile boolean fresh;
+
+    public PlayerData(UUID uuid, String name, String rank) {
+        this.uuid = uuid;
+        this.name = name;
+        this.rank = rank;
+        this.rankSince = System.currentTimeMillis();
+    }
+
+    public UUID uuid() { return uuid; }
+    public String name() { return name; }
+    public String rank() { return rank; }
+    public int prestige() { return prestige; }
+    public long rankSince() { return rankSince; }
+    public Set<String> donor() { return donor; }
+    public Map<Integer, Long> quests() { return quests; }
+    public boolean dirty() { return dirty; }
+
+    public void name(String name) {
+        if (name != null && !name.equals(this.name)) { this.name = name; dirty = true; }
+    }
+
+    /** Moves to a rank; quest progress starts over. */
+    public void rank(String rank) {
+        this.rank = rank;
+        this.rankSince = System.currentTimeMillis();
+        quests.clear();
+        dirty = true;
+    }
+
+    public void prestige(int prestige) { this.prestige = Math.max(0, prestige); dirty = true; }
+
+    public void loaded(int prestige, long since) { this.prestige = prestige; this.rankSince = since; }
+
+    public long quest(int index) { return quests.getOrDefault(index, 0L); }
+
+    public void addQuest(int index, long amount) {
+        quests.merge(index, amount, Long::sum);
+        dirty = true;
+    }
+
+    public void markDirty() { dirty = true; }
+    /** True for a player who had no data file yet (first join). */
+    public boolean fresh() { return fresh; }
+    public void fresh(boolean f) { fresh = f; }
+    public void clean() { dirty = false; }
+}

@@ -1,0 +1,45 @@
+# An example of your own menu: give it a command, items and actions. Delete it if you don't need it.
+title: "&8ᴘʀᴏꜰɪʟᴇ"
+rows: 3
+command: [rankprofile]
+
+items:
+  background:
+    material: BLACK_STAINED_GLASS_PANE
+    slots: "0-26"
+    name: ""
+    priority: -10
+
+  head:
+    material: head-%player%
+    slot: 11
+    name: "&#9ec5ff&l%player%"
+    lore:
+      - "%prestige_tag%%rank_display%"
+      - ""
+      - "&#8a8f98Balance  &#7bd88f%balance%"
+      - "&#8a8f98Progress %progress_bar% &#c9ccd1%progress%%"
+
+  ranks:
+    material: COMPASS
+    slot: 13
+    name: "&#9ec5ff&lRanks"
+    lore: ["&#8a8f98Open the rank path"]
+    actions: ["[open] ranks"]
+
+  vip-only:
+    material: EMERALD
+    slot: 15
+    glow: true
+    name: "&#7bd88f&lVIP corner"
+    lore: ["&#8a8f98Only VIPs see this item."]
+    view-requirement: ["donor: vip"]
+    actions: ["[message] &#7bd88fHey VIP! 👋", "[sound] ENTITY_PLAYER_LEVELUP 0.6 1.6"]
+
+  not-vip:
+    material: GRAY_DYE
+    slot: 15
+    name: "&#5c5f66VIP corner"
+    lore: ["&#8a8f98Get VIP to unlock this."]
+    view-requirement: ["!donor: vip"]
+    actions: ["[open] donor"]

@@ -1,0 +1,44 @@
+# Shown by /prestige and the prestige button.
+title: "&8ᴘʀᴇѕᴛɪɢᴇ"
+rows: 3
+
+items:
+  background:
+    material: BLACK_STAINED_GLASS_PANE
+    slots: "0-26"
+    name: ""
+    priority: -10
+
+  info:
+    material: NETHER_STAR
+    slot: 13
+    glow: true
+    name: "<gradient:#ffd27a:#ff8f5a>&lPrestige %prestige%</gradient>"
+    requirement-line: "%status% &#c9ccd1%requirement% &#5c5f66(%progress%)"
+    lore:
+      - "&#8a8f98Go back to the first rank and climb"
+      - "&#8a8f98again with a permanent prestige tag."
+      - "&#8a8f98Rank costs go up a little each time."
+      - ""
+      - "&#c9ccd1Requirements"
+      - "&#8a8f98• &#c9ccd1Reach the last rank"
+      - "%prestige-requirements%"
+
+  confirm:
+    material: LIME_STAINED_GLASS_PANE
+    slots: "10-11"
+    name: "&#ffd27a&l✦ Prestige"
+    view-requirement: ["max-rank"]
+    actions: ["[prestige]", "[close]"]
+
+  locked:
+    material: GRAY_STAINED_GLASS_PANE
+    slots: "10-11"
+    name: "&#5c5f66Reach the last rank first"
+    view-requirement: ["!max-rank"]
+
+  cancel:
+    material: RED_STAINED_GLASS_PANE
+    slots: "15-16"
+    name: "&#ff6b6b&l✘ Not now"
+    actions: ["[back]"]

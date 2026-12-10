@@ -1,0 +1,40 @@
+# Shown by /rankup and when clicking the next rank (turn off with rankup.confirm-menu in config.yml).
+title: "&8ʀᴀɴᴋ ᴜᴘ?"
+rows: 3
+
+items:
+  background:
+    material: BLACK_STAINED_GLASS_PANE
+    slots: "0-26"
+    name: ""
+    priority: -10
+
+  rank:
+    material: EXPERIENCE_BOTTLE
+    slot: 13
+    glow: true
+    name: "&#ffd27a➜ &r%next_rank_display%"
+    requirement-line: "%status% &#c9ccd1%requirement% &#5c5f66(%progress%)"
+    lore:
+      - "&#5c5f66From %rank_display%"
+      - ""
+      - "&#c9ccd1Requirements"
+      - "%next-requirements%"
+      - ""
+      - "&#c9ccd1You'll get"
+      - "%next-perks%"
+
+  confirm:
+    material: LIME_STAINED_GLASS_PANE
+    slots: "10-11"
+    name: "&#7bd88f&l✔ Rank up"
+    lore:
+      - "&#8a8f98Money and items marked to be"
+      - "&#8a8f98handed in are taken."
+    actions: ["[rankup]", "[open] ranks"]
+
+  cancel:
+    material: RED_STAINED_GLASS_PANE
+    slots: "15-16"
+    name: "&#ff6b6b&l✘ Not now"
+    actions: ["[back]"]

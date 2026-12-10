@@ -1,0 +1,53 @@
+# Donor ranks from ranks.yml. Clicking one buys it with money (if it has a price) or shows your store link.
+title: "&8ᴅᴏɴᴏʀ ʀᴀɴᴋѕ"
+rows: 4
+command: [donorranks]
+
+items:
+  background:
+    material: BLACK_STAINED_GLASS_PANE
+    slots: "0-35"
+    name: ""
+    priority: -10
+
+  ranks:
+    type: donor-ranks
+    slots: [10, 12, 14, 16]
+    perk-line: " &#7bd88f+ &#c9ccd1%perk%"
+    owned:
+      material: rank-icon
+      glow: true
+      name: "&#7bd88f✔ &r%rank_display%"
+      lore:
+        - "&#5c5f66You own this rank"
+        - ""
+        - "&#c9ccd1Perks"
+        - "%perks%"
+    not-owned:
+      material: rank-icon
+      name: "%rank_display%"
+      lore:
+        - "&#5c5f66Donor rank"
+        - ""
+        - "&#c9ccd1Perks"
+        - "%perks%"
+        - ""
+        - "&#8a8f98Price  &#ffd27a%rank_price%"
+        - ""
+        - "&#ffd27aClick to get it"
+
+  store:
+    material: OAK_SIGN
+    slot: 30
+    name: "&#9ec5ff&lOur store"
+    lore:
+      - "&#8a8f98Every purchase keeps the server running."
+      - ""
+      - "&#9ec5ffClick for the link"
+    actions: ["[message] &#c9ccd1Store: &#9ec5ffhttps://your-store.tebex.io", "[close]"]
+
+  back:
+    material: ARROW
+    slot: 32
+    name: "&#c9ccd1← Back"
+    actions: ["[back]"]

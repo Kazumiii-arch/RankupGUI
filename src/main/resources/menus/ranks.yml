@@ -1,0 +1,166 @@
+# The /ranks menu. Every menu in this folder works the same way: change anything, then /rgui reload.
+#
+# Items:     material (or head-%player%, basehead-<texture>), slot / slots ("0-8", [10, 12]), name, lore,
+#            amount, model-data, glow, priority (higher wins a shared slot)
+# Clicks:    actions / left-actions / right-actions:
+#            [player] cmd  [console] cmd  [message] text  [broadcast] text  [open] menu  [back]  [close]
+#            [refresh]  [rankup]  [rankup-max]  [confirm-rankup]  [prestige]  [buy-donor] id  [sound] NAME 1 1
+# Show only: view-requirement: ["permission: x", "rank-at-least: knight", "donor: vip", "max-rank",
+#            "prestige-at-least: 1", "placeholder: %vault_eco_balance% >= 1000"]  ("!" in front flips it)
+# Special:   type: ranks (the rank path), donor-ranks, next-page, previous-page
+# Placeholders: %rank_display% %next_rank_display% %progress% %progress_bar% %prestige% %prestige_tag% %balance% + PlaceholderAPI
+
+title: "&8ʀᴀɴᴋѕ &7· &8ᴘᴀɢᴇ %page%"
+rows: 6
+
+items:
+  background:
+    material: BLACK_STAINED_GLASS_PANE
+    slots: "0-53"
+    name: ""
+    priority: -10
+
+  inner:
+    material: GRAY_STAINED_GLASS_PANE
+    slots: "10-16, 19-25, 28-34, 37-43"
+    name: ""
+    priority: -9
+
+  you:
+    material: head-%player%
+    slot: 4
+    name: "&#9ec5ff&l%player%"
+    lore:
+      - "&#5c5f66Your progress"
+      - ""
+      - "&#8a8f98Rank      %rank_display%"
+      - "&#8a8f98Next      %next_rank_display%"
+      - "&#8a8f98Prestige  &#ffd27a%prestige%"
+      - ""
+      - "%progress_bar% &#c9ccd1%progress%%"
+      - ""
+      - "&#9ec5ffClick &#8a8f98to see your next rank"
+    actions: ["[confirm-rankup]"]
+
+  path:
+    type: ranks
+    # The path follows the order written here
+    slots: [19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34]
+    requirement-line: "%status% &#c9ccd1%requirement% &#5c5f66(%progress%)"
+    perk-line: " &#7bd88f+ &#c9ccd1%perk%"
+    completed:
+      material: rank-icon
+      name: "&#7bd88f✔ &r%rank_display%"
+      lore:
+        - "&#5c5f66Rank %rank_number%"
+        - ""
+        - "%description%"
+        - ""
+        - "&#7bd88f✔ Unlocked"
+    current:
+      material: rank-icon
+      glow: true
+      name: "&#9ec5ff● &r%rank_display% &#5c5f66(you)"
+      lore:
+        - "&#5c5f66Rank %rank_number% · your rank"
+        - ""
+        - "%description%"
+        - ""
+        - "&#c9ccd1Perks"
+        - "%perks%"
+    next:
+      material: rank-icon
+      name: "&#ffd27a➜ &r%rank_display%"
+      lore:
+        - "&#5c5f66Rank %rank_number% · up next"
+        - ""
+        - "%description%"
+        - ""
+        - "&#c9ccd1Requirements"
+        - "%requirements%"
+        - ""
+        - "&#c9ccd1Perks"
+        - "%perks%"
+        - ""
+        - "%rank_bar% &#c9ccd1%rank_percent%%"
+        - ""
+        - "&#ffd27aClick to rank up"
+    locked:
+      material: GRAY_DYE
+      name: "&#5c5f66🔒 &r%rank_display%"
+      lore:
+        - "&#5c5f66Rank %rank_number% · locked"
+        - ""
+        - "&#8a8f98Requirements"
+        - "%requirements%"
+        - ""
+        - "&#8a8f98Perks"
+        - "%perks%"
+    max:
+      material: rank-icon
+      glow: true
+      name: "&#ffd27a✦ &r%rank_display% &#5c5f66(you)"
+      lore:
+        - "&#5c5f66The last rank"
+        - ""
+        - "&#c9ccd1Perks"
+        - "%perks%"
+        - ""
+        - "&#ffd27aClick to prestige"
+
+  rankup:
+    material: EXPERIENCE_BOTTLE
+    slot: 47
+    name: "&#7bd88f&lRank up"
+    lore:
+      - "&#8a8f98Next: %next_rank_display%"
+      - ""
+      - "%progress_bar% &#c9ccd1%progress%%"
+      - ""
+      - "&#7bd88fLeft-click &#8a8f98rank up"
+      - "&#7bd88fRight-click &#8a8f98rank up as far as you can"
+    view-requirement: ["!max-rank"]
+    left-actions: ["[confirm-rankup]"]
+    right-actions: ["[rankup-max]"]
+
+  prestige:
+    material: NETHER_STAR
+    slot: 47
+    glow: true
+    name: "&#ffd27a&lPrestige"
+    lore:
+      - "&#8a8f98Start again at the first rank"
+      - "&#8a8f98with a permanent prestige tag."
+      - ""
+      - "&#ffd27aClick to prestige"
+    view-requirement: ["max-rank"]
+    actions: ["[open] prestige"]
+
+  donor:
+    material: GOLD_INGOT
+    slot: 49
+    glow: true
+    name: "<gradient:#ffd27a:#ff8f5a>&lDonor ranks</gradient>"
+    lore:
+      - "&#8a8f98Extra perks that stack with your rank."
+      - ""
+      - "&#ffd27aClick to view"
+    actions: ["[open] donor"]
+
+  close:
+    material: BARRIER
+    slot: 51
+    name: "&#ff6b6bClose"
+    actions: ["[close]"]
+
+  previous:
+    type: previous-page
+    material: ARROW
+    slot: 45
+    name: "&#c9ccd1← Previous page"
+
+  next:
+    type: next-page
+    material: ARROW
+    slot: 53
+    name: "&#c9ccd1Next page →"
