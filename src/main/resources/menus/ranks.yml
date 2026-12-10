@@ -1,6 +1,6 @@
 # The /ranks menu. Every menu in this folder works the same way: change anything, then /rgui reload.
 #
-# Items:     material (or head-%player%, basehead-<texture>), slot / slots ("0-8", [10, 12]), name, lore,
+# Items:     material (or head-%player%, basehead-<base64 value>, texture-<texture id> from minecraft-heads.com), slot / slots ("0-8", [10, 12]), name, lore,
 #            amount, model-data, glow, priority (higher wins a shared slot)
 # Clicks:    actions / left-actions / right-actions:
 #            [player] cmd  [console] cmd  [message] text  [broadcast] text  [open] menu  [back]  [close]
@@ -86,7 +86,7 @@ items:
         - ""
         - "&#ffd27aClick to rank up"
     locked:
-      material: GRAY_DYE
+      material: texture-4d45e3a058d9c58bb6fe011ed0f790b81445b44594b777946480c12ca90a903
       name: "&#5c5f66🔒 &r%rank_display%"
       lore:
         - "&#5c5f66Rank %rank_number% · locked"

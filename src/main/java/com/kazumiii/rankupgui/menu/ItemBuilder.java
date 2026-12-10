@@ -27,7 +27,8 @@ public final class ItemBuilder {
     }
 
     /**
-     * @param material a material name, "head-%player%" (a player's head) or "basehead-&lt;base64 texture&gt;"
+     * @param material a material name, "head-%player%" (a player's head), "basehead-&lt;base64 value&gt;" or
+     *                 "texture-&lt;texture id&gt;" (both from sites like minecraft-heads.com)
      */
     public static ItemStack build(Player viewer, String material, String name, List<String> lore, int amount, int model, boolean glow) {
         ItemStack item = base(viewer, material == null ? "STONE" : material.trim());
@@ -60,12 +61,17 @@ public final class ItemBuilder {
             }
             return head;
         }
-        if (lower.startsWith("basehead-") || lower.startsWith("basehead:")) {
+        boolean hash = lower.startsWith("texture-") || lower.startsWith("texture:");
+        if (hash || lower.startsWith("basehead-") || lower.startsWith("basehead:")) {
             ItemStack head = new ItemStack(Material.PLAYER_HEAD);
             try {
-                String json = new String(Base64.getDecoder().decode(material.substring(9)), StandardCharsets.UTF_8);
-                int i = json.indexOf("http");
-                String url = json.substring(i, json.indexOf('"', i));
+                String url;
+                if (hash) url = "http://textures.minecraft.net/texture/" + material.substring(8).trim();
+                else {
+                    String json = new String(Base64.getDecoder().decode(material.substring(9).trim()), StandardCharsets.UTF_8);
+                    int i = json.indexOf("http");
+                    url = json.substring(i, json.indexOf('"', i));
+                }
                 org.bukkit.profile.PlayerProfile profile = Bukkit.createPlayerProfile(UUID.nameUUIDFromBytes(url.getBytes(StandardCharsets.UTF_8)), "rgui");
                 org.bukkit.profile.PlayerTextures tex = profile.getTextures();
                 tex.setSkin(new URL(url));

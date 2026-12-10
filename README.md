@@ -79,6 +79,9 @@ items:
     actions: ["[console] eco take %player% 1000", "[console] give %player% diamond 4", "[message] &aThanks!"]
 ```
 
+Materials can be any item, `head-%player%` (the player's head), or a custom head from sites like
+minecraft-heads.com: `texture-<texture id>` or `basehead-<base64 value>`.
+
 Actions: `[player]`, `[console]`, `[message]`, `[broadcast]`, `[open] menu`, `[back]`, `[close]`, `[refresh]`,
 `[rankup]`, `[rankup-max]`, `[confirm-rankup]`, `[prestige]`, `[buy-donor] id`, `[sound] NAME volume pitch`.
 
