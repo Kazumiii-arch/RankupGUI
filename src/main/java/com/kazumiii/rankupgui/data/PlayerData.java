@@ -15,6 +15,9 @@ public final class PlayerData {
     private volatile String rank;
     private volatile int prestige;
     private volatile long rankSince;
+    private volatile long points;
+    /** Prestige shop purchases: purchase id -> times bought. */
+    private final Map<String, Integer> purchases = new ConcurrentHashMap<>();
     private final Set<String> donor = Collections.synchronizedSet(new LinkedHashSet<>());
     /** Rank-quest progress for the current rank: requirement index -> amount. Cleared on rank up. */
     private final Map<Integer, Long> quests = new ConcurrentHashMap<>();
@@ -36,6 +39,16 @@ public final class PlayerData {
     public Set<String> donor() { return donor; }
     public Map<Integer, Long> quests() { return quests; }
     public boolean dirty() { return dirty; }
+    public long points() { return points; }
+    public Map<String, Integer> purchases() { return purchases; }
+    public int bought(String id) { return purchases.getOrDefault(id.toLowerCase(java.util.Locale.ROOT), 0); }
+
+    public void points(long points) { this.points = Math.max(0, points); dirty = true; }
+
+    public void addPurchase(String id) {
+        purchases.merge(id.toLowerCase(java.util.Locale.ROOT), 1, Integer::sum);
+        dirty = true;
+    }
 
     public void name(String name) {
         if (name != null && !name.equals(this.name)) { this.name = name; dirty = true; }
@@ -51,7 +64,7 @@ public final class PlayerData {
 
     public void prestige(int prestige) { this.prestige = Math.max(0, prestige); dirty = true; }
 
-    public void loaded(int prestige, long since) { this.prestige = prestige; this.rankSince = since; }
+    public void loaded(int prestige, long since, long points) { this.prestige = prestige; this.rankSince = since; this.points = points; }
 
     public long quest(int index) { return quests.getOrDefault(index, 0L); }
 

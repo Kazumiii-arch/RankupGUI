@@ -81,7 +81,7 @@ public final class Commands implements TabExecutor {
             }
             case "info" -> withPlayer(s, a, 1, (t, d) -> {
                 Rank cur = svc.current(d), next = svc.next(d);
-                Lang.send(s, "admin.info", "%player%", d.name(), "%rank%", Text.color(cur.display()), "%prestige%", d.prestige(),
+                Lang.send(s, "admin.info", "%player%", d.name(), "%rank%", Text.color(cur.display()), "%prestige%", d.prestige(), "%points%", Text.number(d.points()),
                         "%next%", next == null ? "-" : Text.color(next.display()), "%donor%", d.donor().isEmpty() ? "-" : String.join(", ", d.donor()));
             });
             case "set" -> {
@@ -132,6 +132,21 @@ public final class Commands implements TabExecutor {
                 plugin.getMenus().open(target, a[1], null);
             }
             case "menus" -> Lang.send(s, "admin.menus", "%menus%", String.join(", ", plugin.getMenus().ids()));
+            case "points" -> {
+                String usage = "/rgui points <player> <give|take|set> <amount>";
+                if (a.length < 4) { Lang.send(s, "admin.usage", "%usage%", usage); return; }
+                String how = a[2].toLowerCase(Locale.ROOT);
+                long n;
+                try { n = Long.parseLong(a[3]); } catch (NumberFormatException e) { n = -1; }
+                if (n < 0 || !List.of("give", "take", "set").contains(how)) { Lang.send(s, "admin.usage", "%usage%", usage); return; }
+                final long amount = n;
+                withPlayer(s, a, 1, (t, d) -> {
+                    d.points(how.equals("set") ? amount : how.equals("give") ? d.points() + amount : d.points() - amount);
+                    plugin.getData().save(d);
+                    Lang.send(s, "admin.points", "%player%", d.name(), "%points%", Text.number(d.points()), "%currency%", svc.currency());
+                    if (t.getPlayer() != null) Menu.refreshOpen(t.getPlayer());
+                });
+            }
             default -> {
                 for (String line : Lang.lines("admin.help")) s.sendMessage(line);
             }
@@ -154,7 +169,7 @@ public final class Commands implements TabExecutor {
         String name = command.getName().toLowerCase(Locale.ROOT);
         if (name.equals("rankup")) return a.length == 1 ? filter(List.of("max"), a[0]) : List.of();
         if (!name.equals("rankupgui") || !s.hasPermission("rankupgui.admin")) return List.of();
-        if (a.length == 1) return filter(List.of("help", "reload", "info", "set", "reset", "prestige", "donor", "open", "menus"), a[0]);
+        if (a.length == 1) return filter(List.of("help", "reload", "info", "set", "reset", "prestige", "points", "donor", "open", "menus"), a[0]);
         String sub = a[0].toLowerCase(Locale.ROOT);
         if (sub.equals("donor")) {
             if (a.length == 2) return filter(List.of("give", "take"), a[1]);
@@ -167,7 +182,8 @@ public final class Commands implements TabExecutor {
             if (a.length == 3) return filter(players(), a[2]);
             return List.of();
         }
-        if (a.length == 2 && List.of("info", "set", "reset", "prestige").contains(sub)) return filter(players(), a[1]);
+        if (a.length == 2 && List.of("info", "set", "reset", "prestige", "points").contains(sub)) return filter(players(), a[1]);
+        if (a.length == 3 && sub.equals("points")) return filter(List.of("give", "take", "set"), a[2]);
         if (a.length == 3 && sub.equals("set")) return filter(plugin.getRanks().path().stream().map(Rank::id).collect(Collectors.toList()), a[2]);
         return List.of();
     }

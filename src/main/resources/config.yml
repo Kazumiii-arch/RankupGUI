@@ -18,6 +18,12 @@ prestige:
   commands:                   # run on every prestige. %player%
     - "[message] &#7bd88f+ Permanent prestige bonus unlocked!"
 
+prestige-points:              # earned on every prestige, spent in /prestigeshop
+  enabled: true
+  name: "&#ffd27aPrestige Points"
+  earn: 10                    # for the first prestige
+  earn-bonus: 5               # extra for each prestige after that (2nd = 15, 3rd = 20 ...)
+
 donor:
   broadcast: true
   store-url: "https://your-store.tebex.io"

@@ -69,9 +69,19 @@ menu:
 update:
   available: "&#ffd27a✦ Rankup GUI &#ffd27a%latest% &#c9ccd1is out &#8a8f98(you have %current%)&#c9ccd1. Get it at &#9ec5ffwww.voltzstudio.online"
 
+points:
+  earned: "&#ffd27a+%amount% %currency% &#5c5f66· &#c9ccd1you have &#ffd27a%points%&#c9ccd1. Spend them in &#ffd27a/prestigeshop&#c9ccd1."
+
+shop:
+  not-enough: "&#ff6b6bNot enough! &#c9ccd1It costs &#ffd27a%price% %currency%&#c9ccd1, you need &#ffd27a%missing% &#c9ccd1more."
+  owned: "&#ffd27aYou already own this."
+  limit: "&#ffd27aYou can only buy this %limit% times."
+  no-economy: "&#ff6b6bMoney isn't set up on this server."
+
 admin:
   reloaded: "&#7bd88f✔ &#c9ccd1Reloaded: &#9ec5ff%ranks% &#c9ccd1ranks, &#9ec5ff%donors% &#c9ccd1donor ranks, &#9ec5ff%menus% &#c9ccd1menus."
-  info: "&#9ec5ff%player% &#5c5f66· &#c9ccd1rank %rank% &#5c5f66· &#c9ccd1next %next% &#5c5f66· &#c9ccd1prestige &#9ec5ff%prestige% &#5c5f66· &#c9ccd1donor &#9ec5ff%donor%"
+  info: "&#9ec5ff%player% &#5c5f66· &#c9ccd1rank %rank% &#5c5f66· &#c9ccd1next %next% &#5c5f66· &#c9ccd1prestige &#9ec5ff%prestige% &#5c5f66· &#c9ccd1points &#ffd27a%points% &#5c5f66· &#c9ccd1donor &#9ec5ff%donor%"
+  points: "&#7bd88f✔ &#c9ccd1%player% now has &#ffd27a%points% %currency%&#c9ccd1."
   usage: "&#c9ccd1Usage: &#9ec5ff%usage%"
   unknown-rank: "&#ff6b6bThere's no rank called '%rank%'."
   set: "&#7bd88f✔ &#c9ccd1%player% is now %rank%&#c9ccd1."
@@ -92,6 +102,7 @@ admin:
     - "  &#9ec5ff/rgui set <player> <rank> &#8a8f98Set a rank (add -commands to run its rewards)"
     - "  &#9ec5ff/rgui reset <player> &#8a8f98Back to the first rank, no prestige"
     - "  &#9ec5ff/rgui prestige <player> <number> &#8a8f98Set prestige"
+    - "  &#9ec5ff/rgui points <player> <give|take|set> <amount> &#8a8f98Prestige points"
     - "  &#9ec5ff/rgui donor <give|take> <player> <rank> &#8a8f98Donor ranks (use in your store)"
     - "  &#9ec5ff/rgui open <menu> [player] &#8a8f98Open any menu"
     - "  &#9ec5ff/rgui menus &#8a8f98List menus"

@@ -53,7 +53,13 @@ public final class Placeholders {
             case "balance": case "money":
                 return plugin.economy() == null ? "0" : plugin.economy().format(plugin.economy().balance(p));
             case "player": return p.getName();
-            default: return null;
+            case "points": case "prestige_points": return Text.number(d.points());
+            case "points_short": return Text.shortNumber(d.points());
+            case "points_name": case "currency": return s.currency();
+            case "points_next_prestige": return Text.number(s.pointsFor(d.prestige() + 1));
+            default:
+                if (name.startsWith("bought_")) return String.valueOf(d.bought(name.substring(7)));
+                return null;
         }
     }
 

@@ -23,6 +23,8 @@ items:
       - "&#c9ccd1Requirements"
       - "&#8a8f98• &#c9ccd1Reach the last rank"
       - "%prestige-requirements%"
+      - ""
+      - "&#c9ccd1Reward  &#ffd27a✦ %points_next_prestige% %points_name%"
 
   confirm:
     material: LIME_STAINED_GLASS_PANE
@@ -42,3 +44,14 @@ items:
     slots: "15-16"
     name: "&#ff6b6b&l✘ Not now"
     actions: ["[back]"]
+
+  shop:
+    material: GOLD_INGOT
+    slot: 22
+    glow: true
+    name: "&#ffd27a&lPrestige Shop"
+    lore:
+      - "&#8a8f98You have &#ffd27a✦ %points%"
+      - ""
+      - "&#ffd27aClick to open"
+    actions: ["[open] prestige-shop"]

@@ -51,6 +51,14 @@ public final class Conditions {
                 try { return d.prestige() >= Integer.parseInt(arg); } catch (NumberFormatException e) { return false; }
             case "donor": return d.donor().contains(arg.toLowerCase(Locale.ROOT));
             case "max-rank": return plugin.getService().next(d) == null;
+            case "points-at-least":
+                try { return d.points() >= Long.parseLong(arg); } catch (NumberFormatException e) { return false; }
+            case "bought": {
+                String[] b = arg.split("\\s+");
+                int need = 1;
+                if (b.length > 1) try { need = Integer.parseInt(b[1]); } catch (NumberFormatException ignored) { }
+                return d.bought(b[0]) >= need;
+            }
             case "placeholder": return compare(Text.strip(Placeholders.apply(p, arg)));
             default:
                 plugin.getLogger().warning("Unknown view requirement: " + line);

@@ -38,8 +38,12 @@ public final class MenuDef {
     public final String permission;
     public final List<String> openActions;
     public final List<Item> items;
+    /** The menu's "rewards:" section for [give], or null. */
+    public final ConfigurationSection rewards;
 
-    private MenuDef(String id, String title, int rows, List<String> commands, String permission, List<String> openActions, List<Item> items) {
+    private MenuDef(String id, String title, int rows, List<String> commands, String permission, List<String> openActions, List<Item> items,
+                    ConfigurationSection rewards) {
+        this.rewards = rewards;
         this.id = id;
         this.title = title;
         this.rows = rows;
@@ -90,7 +94,8 @@ public final class MenuDef {
         // Higher priority is drawn last (wins the slot)
         items.sort((a, b) -> Integer.compare(a.priority(), b.priority()));
         return new MenuDef(id, y.getString("title", "&8" + id), Math.max(1, Math.min(6, y.getInt("rows", 6))), commands,
-                y.getString("permission", ""), y.getStringList("open-actions"), Collections.unmodifiableList(items));
+                y.getString("permission", ""), y.getStringList("open-actions"), Collections.unmodifiableList(items),
+                y.getConfigurationSection("rewards"));
     }
 
     /** "slot: 4", "slots: [0-8, 45]" or "slots: '10-16'". */

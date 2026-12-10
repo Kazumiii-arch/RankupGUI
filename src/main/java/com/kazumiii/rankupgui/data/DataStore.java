@@ -95,7 +95,9 @@ public final class DataStore {
             YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
             String rank = y.getString("rank", first);
             d = new PlayerData(uuid, y.getString("name", name), plugin.getRanks().get(rank) != null ? rank : first);
-            d.loaded(y.getInt("prestige", 0), y.getLong("rank-since", System.currentTimeMillis()));
+            d.loaded(y.getInt("prestige", 0), y.getLong("rank-since", System.currentTimeMillis()), y.getLong("prestige-points", 0));
+            ConfigurationSection bought = y.getConfigurationSection("purchases");
+            if (bought != null) for (String k : bought.getKeys(false)) d.purchases().put(k, bought.getInt(k));
             d.donor().addAll(y.getStringList("donor"));
             ConfigurationSection q = y.getConfigurationSection("quests");
             if (q != null) for (String k : q.getKeys(false)) {
@@ -115,6 +117,8 @@ public final class DataStore {
         y.set("rank", d.rank());
         y.set("rank-since", d.rankSince());
         y.set("prestige", d.prestige());
+        y.set("prestige-points", d.points());
+        d.purchases().forEach((k, v) -> y.set("purchases." + k, v));
         synchronized (d.donor()) {
             y.set("donor", new ArrayList<>(d.donor()));
         }

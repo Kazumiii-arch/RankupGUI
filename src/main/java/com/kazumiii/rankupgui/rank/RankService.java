@@ -158,12 +158,29 @@ public final class RankService {
         commands(p, cmds, first);
         String tag = tag(d);
         Lang.send(p, "prestige.done", "%prestige%", d.prestige(), "%tag%", tag);
+        long earned = pointsFor(d.prestige());
+        if (earned > 0) {
+            d.points(d.points() + earned);
+            plugin.getData().save(d);
+            Lang.send(p, "points.earned", "%amount%", Text.number(earned), "%points%", Text.number(d.points()), "%currency%", currency());
+        }
         if (cfg().getBoolean("prestige.broadcast", true)) {
             String msg = Lang.get("prestige.broadcast", "%player%", p.getName(), "%prestige%", d.prestige(), "%tag%", tag);
             if (!msg.isEmpty()) Bukkit.broadcastMessage(Text.prefix() + msg);
         }
         effects(p, true);
         return Result.OK;
+    }
+
+    /** Prestige points for reaching a prestige level: earn + earn-bonus for every level after the first. */
+    public long pointsFor(int level) {
+        if (!cfg().getBoolean("prestige-points.enabled", true) || level <= 0) return 0;
+        return Math.max(0, cfg().getLong("prestige-points.earn", 10) + cfg().getLong("prestige-points.earn-bonus", 5) * (level - 1));
+    }
+
+    /** The prestige currency's name, e.g. "Prestige Points". */
+    public String currency() {
+        return Text.color(cfg().getString("prestige-points.name", "&#ffd27aPrestige Points"));
     }
 
     /** "&8[&b✦2&8] " for prestige 2, "" for prestige 0. */

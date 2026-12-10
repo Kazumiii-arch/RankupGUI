@@ -1,0 +1,349 @@
+# Spend prestige points (earned on every /prestige) on exclusive gear, perks and supplies.
+# [buy] <id> <price> [limit]  takes the points; the actions after it only run if the player paid.
+# [give] <reward>             gives an item from "rewards:" at the bottom of this file.
+# view-requirement "bought: <id>" shows a different item once a player owns it.
+title: "&8ᴘʀᴇѕᴛɪɢᴇ ѕʜᴏᴘ"
+rows: 6
+command: [prestigeshop, pshop]
+
+items:
+  background:
+    material: BLACK_STAINED_GLASS_PANE
+    slots: "0-53"
+    name: ""
+    priority: -10
+
+  trim:
+    material: ORANGE_STAINED_GLASS_PANE
+    slots: [0, 1, 7, 8, 45, 53]
+    name: ""
+    priority: -5
+
+  balance:
+    material: head-%player%
+    slot: 4
+    name: "<gradient:#ffd27a:#ff8f5a>&lPrestige Shop</gradient>"
+    lore:
+      - "&#8a8f98Your points  &#ffd27a✦ %points%"
+      - "&#8a8f98Prestige  &#ffd27a%prestige%"
+      - ""
+      - "&#5c5f66Next prestige gives &#ffd27a✦ %points_next_prestige%"
+
+  # ─────────────── Exclusive gear · one per player
+
+  pickaxe:
+    material: NETHERITE_PICKAXE
+    slot: 11
+    glow: true
+    name: "<gradient:#ffd27a:#ff8f5a>&lStarforged Pickaxe</gradient>"
+    lore:
+      - "&#5c5f66Exclusive · one per player"
+      - ""
+      - "&#c9ccd1Efficiency V · Fortune III"
+      - "&#c9ccd1Unbreaking III · Mending"
+      - ""
+      - "&#8a8f98Price  &#ffd27a✦ 60"
+      - ""
+      - "&#ffd27aClick to buy"
+    actions:
+      - "[buy] star_pickaxe 60 1"
+      - "[give] star_pickaxe"
+      - "[message] &#7bd88f✔ &#c9ccd1You bought the &#ffd27aStarforged Pickaxe&#c9ccd1!"
+  pickaxe-owned:
+    material: NETHERITE_PICKAXE
+    slot: 11
+    priority: 1
+    view-requirement: "bought: star_pickaxe"
+    name: "&#7bd88f✔ &#c9ccd1Starforged Pickaxe"
+    lore: ["&#5c5f66You own this"]
+
+  sword:
+    material: NETHERITE_SWORD
+    slot: 12
+    glow: true
+    name: "<gradient:#ffd27a:#ff8f5a>&lStarforged Blade</gradient>"
+    lore:
+      - "&#5c5f66Exclusive · one per player"
+      - ""
+      - "&#c9ccd1Sharpness V · Looting III"
+      - "&#c9ccd1Unbreaking III · Mending"
+      - ""
+      - "&#8a8f98Price  &#ffd27a✦ 60"
+      - ""
+      - "&#ffd27aClick to buy"
+    actions:
+      - "[buy] star_blade 60 1"
+      - "[give] star_blade"
+      - "[message] &#7bd88f✔ &#c9ccd1You bought the &#ffd27aStarforged Blade&#c9ccd1!"
+  sword-owned:
+    material: NETHERITE_SWORD
+    slot: 12
+    priority: 1
+    view-requirement: "bought: star_blade"
+    name: "&#7bd88f✔ &#c9ccd1Starforged Blade"
+    lore: ["&#5c5f66You own this"]
+
+  armor:
+    material: NETHERITE_CHESTPLATE
+    slot: 13
+    glow: true
+    name: "<gradient:#ffd27a:#ff8f5a>&lStarforged Armor Set</gradient>"
+    lore:
+      - "&#5c5f66Exclusive · one per player"
+      - ""
+      - "&#c9ccd1Helmet, chestplate, leggings, boots"
+      - "&#c9ccd1Protection IV · Unbreaking III · Mending"
+      - ""
+      - "&#8a8f98Price  &#ffd27a✦ 150"
+      - ""
+      - "&#ffd27aClick to buy"
+    actions:
+      - "[buy] star_armor 150 1"
+      - "[give] star_armor"
+      - "[message] &#7bd88f✔ &#c9ccd1You bought the &#ffd27aStarforged Armor Set&#c9ccd1!"
+  armor-owned:
+    material: NETHERITE_CHESTPLATE
+    slot: 13
+    priority: 1
+    view-requirement: "bought: star_armor"
+    name: "&#7bd88f✔ &#c9ccd1Starforged Armor Set"
+    lore: ["&#5c5f66You own this"]
+
+  bow:
+    material: BOW
+    slot: 14
+    glow: true
+    name: "<gradient:#ffd27a:#ff8f5a>&lStarforged Bow</gradient>"
+    lore:
+      - "&#5c5f66Exclusive · one per player"
+      - ""
+      - "&#c9ccd1Power V · Flame · Infinity"
+      - "&#c9ccd1Unbreaking III"
+      - ""
+      - "&#8a8f98Price  &#ffd27a✦ 50"
+      - ""
+      - "&#ffd27aClick to buy"
+    actions:
+      - "[buy] star_bow 50 1"
+      - "[give] star_bow"
+      - "[message] &#7bd88f✔ &#c9ccd1You bought the &#ffd27aStarforged Bow&#c9ccd1!"
+  bow-owned:
+    material: BOW
+    slot: 14
+    priority: 1
+    view-requirement: "bought: star_bow"
+    name: "&#7bd88f✔ &#c9ccd1Starforged Bow"
+    lore: ["&#5c5f66You own this"]
+
+  wings:
+    material: ELYTRA
+    slot: 15
+    glow: true
+    name: "<gradient:#ffd27a:#ff8f5a>&lStarforged Wings</gradient>"
+    lore:
+      - "&#5c5f66Exclusive · one per player"
+      - ""
+      - "&#c9ccd1An elytra with Unbreaking III · Mending"
+      - ""
+      - "&#8a8f98Price  &#ffd27a✦ 200"
+      - ""
+      - "&#ffd27aClick to buy"
+    actions:
+      - "[buy] star_wings 200 1"
+      - "[give] star_wings"
+      - "[broadcast] &#ffd27a✦ %player% &#c9ccd1just unlocked the &#ffd27aStarforged Wings&#c9ccd1!"
+  wings-owned:
+    material: ELYTRA
+    slot: 15
+    priority: 1
+    view-requirement: "bought: star_wings"
+    name: "&#7bd88f✔ &#c9ccd1Starforged Wings"
+    lore: ["&#5c5f66You own this"]
+
+  # ─────────────── Perks · permanent
+
+  title:
+    material: NAME_TAG
+    slot: 21
+    name: "&#ffd27a&lPrestige Title"
+    lore:
+      - "&#5c5f66Permanent perk"
+      - ""
+      - "&#c9ccd1A gold &#ffd27a✦ &#c9ccd1after your name in chat"
+      - ""
+      - "&#8a8f98Price  &#ffd27a✦ 40"
+      - ""
+      - "&#ffd27aClick to buy"
+    actions:
+      - "[buy] title_star 40 1"
+      - "[console] lp user %player% meta setsuffix 50 \" &#ffd27a✦\""
+      - "[message] &#7bd88f✔ &#c9ccd1Your new title is on!"
+  title-owned:
+    material: NAME_TAG
+    slot: 21
+    priority: 1
+    view-requirement: "bought: title_star"
+    name: "&#7bd88f✔ &#c9ccd1Prestige Title"
+    lore: ["&#5c5f66You own this"]
+
+  fly:
+    material: FEATHER
+    slot: 23
+    glow: true
+    name: "&#ffd27a&lFly"
+    lore:
+      - "&#5c5f66Permanent perk"
+      - ""
+      - "&#c9ccd1Unlocks &#ffd27a/fly"
+      - ""
+      - "&#8a8f98Price  &#ffd27a✦ 250"
+      - ""
+      - "&#ffd27aClick to buy"
+    actions:
+      - "[buy] perk_fly 250 1"
+      - "[console] lp user %player% permission set essentials.fly true"
+      - "[message] &#7bd88f✔ &#c9ccd1You can now use &#ffd27a/fly&#c9ccd1!"
+  fly-owned:
+    material: FEATHER
+    slot: 23
+    priority: 1
+    view-requirement: "bought: perk_fly"
+    name: "&#7bd88f✔ &#c9ccd1Fly"
+    lore: ["&#5c5f66You own this"]
+
+  # ─────────────── Supplies · buy as often as you like
+
+  apples:
+    material: GOLDEN_APPLE
+    amount: 8
+    slot: 29
+    name: "&#c9ccd18× Golden Apple"
+    lore:
+      - "&#8a8f98Price  &#ffd27a✦ 8"
+      - ""
+      - "&#ffd27aClick to buy"
+    actions: ["[buy] apples 8", "[give] apples"]
+
+  xp:
+    material: EXPERIENCE_BOTTLE
+    amount: 64
+    slot: 30
+    name: "&#c9ccd164× Bottle o' Enchanting"
+    lore:
+      - "&#8a8f98Price  &#ffd27a✦ 10"
+      - ""
+      - "&#ffd27aClick to buy"
+    actions: ["[buy] xp 10", "[give] xp"]
+
+  money:
+    material: GOLD_INGOT
+    slot: 31
+    glow: true
+    name: "&#c9ccd1$50,000"
+    lore:
+      - "&#5c5f66Trade points for money"
+      - ""
+      - "&#8a8f98Price  &#ffd27a✦ 5"
+      - ""
+      - "&#ffd27aClick to buy"
+    actions: ["[buy] cash 5", "[give-money] 50000", "[message] &#7bd88f+$50,000"]
+
+  notch:
+    material: ENCHANTED_GOLDEN_APPLE
+    slot: 32
+    name: "&#c9ccd1Enchanted Golden Apple"
+    lore:
+      - "&#5c5f66Bought &#c9ccd1%bought_notch%&#5c5f66/5"
+      - ""
+      - "&#8a8f98Price  &#ffd27a✦ 25"
+      - ""
+      - "&#ffd27aClick to buy"
+    actions: ["[buy] notch 25 5", "[give] notch"]
+
+  totem:
+    material: TOTEM_OF_UNDYING
+    slot: 33
+    name: "&#c9ccd1Totem of Undying"
+    lore:
+      - "&#5c5f66Bought &#c9ccd1%bought_totem%&#5c5f66/3"
+      - ""
+      - "&#8a8f98Price  &#ffd27a✦ 30"
+      - ""
+      - "&#ffd27aClick to buy"
+    actions: ["[buy] totem 30 3", "[give] totem"]
+
+  # ─────────────── Buttons
+
+  back:
+    material: ARROW
+    slot: 48
+    name: "&#c9ccd1← Back"
+    actions: ["[back]"]
+
+  how:
+    material: BOOK
+    slot: 49
+    name: "&#9ec5ff&lHow do I get points?"
+    lore:
+      - "&#8a8f98Reach the last rank and type &#ffd27a/prestige&#8a8f98."
+      - "&#8a8f98Every prestige gives more points"
+      - "&#8a8f98than the one before."
+
+  close:
+    material: BARRIER
+    slot: 50
+    name: "&#ff6b6bClose"
+    actions: ["[close]"]
+
+rewards:
+  star_pickaxe:
+    material: NETHERITE_PICKAXE
+    name: "<gradient:#ffd27a:#ff8f5a>&lStarforged Pickaxe</gradient>"
+    lore: ["&#8a8f98Prestige item · &#ffd27a%player%"]
+    enchantments: {efficiency: 5, fortune: 3, unbreaking: 3, mending: 1}
+
+  star_blade:
+    material: NETHERITE_SWORD
+    name: "<gradient:#ffd27a:#ff8f5a>&lStarforged Blade</gradient>"
+    lore: ["&#8a8f98Prestige item · &#ffd27a%player%"]
+    enchantments: {sharpness: 5, looting: 3, unbreaking: 3, mending: 1}
+
+  star_bow:
+    material: BOW
+    name: "<gradient:#ffd27a:#ff8f5a>&lStarforged Bow</gradient>"
+    lore: ["&#8a8f98Prestige item · &#ffd27a%player%"]
+    enchantments: {power: 5, flame: 1, infinity: 1, unbreaking: 3}
+
+  star_wings:
+    material: ELYTRA
+    name: "<gradient:#ffd27a:#ff8f5a>&lStarforged Wings</gradient>"
+    lore: ["&#8a8f98Prestige item · &#ffd27a%player%"]
+    enchantments: {unbreaking: 3, mending: 1}
+
+  star_armor:
+    items:
+      helmet:
+        material: NETHERITE_HELMET
+        name: "<gradient:#ffd27a:#ff8f5a>&lStarforged Helmet</gradient>"
+        lore: ["&#8a8f98Prestige item · &#ffd27a%player%"]
+        enchantments: {protection: 4, unbreaking: 3, mending: 1}
+      chestplate:
+        material: NETHERITE_CHESTPLATE
+        name: "<gradient:#ffd27a:#ff8f5a>&lStarforged Chestplate</gradient>"
+        lore: ["&#8a8f98Prestige item · &#ffd27a%player%"]
+        enchantments: {protection: 4, unbreaking: 3, mending: 1}
+      leggings:
+        material: NETHERITE_LEGGINGS
+        name: "<gradient:#ffd27a:#ff8f5a>&lStarforged Leggings</gradient>"
+        lore: ["&#8a8f98Prestige item · &#ffd27a%player%"]
+        enchantments: {protection: 4, unbreaking: 3, mending: 1}
+      boots:
+        material: NETHERITE_BOOTS
+        name: "<gradient:#ffd27a:#ff8f5a>&lStarforged Boots</gradient>"
+        lore: ["&#8a8f98Prestige item · &#ffd27a%player%"]
+        enchantments: {protection: 4, feather_falling: 4, unbreaking: 3, mending: 1}
+
+  apples: {material: GOLDEN_APPLE, amount: 8}
+  xp: {material: EXPERIENCE_BOTTLE, amount: 64}
+  notch: {material: ENCHANTED_GOLDEN_APPLE}
+  totem: {material: TOTEM_OF_UNDYING}
