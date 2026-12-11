@@ -3,6 +3,8 @@
 A free rankup plugin that feels premium: rank up with money, playtime, quests and any PlaceholderAPI value,
 sell donor ranks, prestige, and build your own menus like DeluxeMenus. By [Voltz Studio](https://www.voltzstudio.online).
 
+**Download:** [latest release](https://github.com/Kazumiii-arch/RankupGUI/releases/latest) · [Voltz Studio store](https://www.voltzstudio.online/product.html?id=rankupgui)
+
 ## Features
 
 - **In-game editor**: `/rgui editor` creates, edits, reorders and deletes ranks, their requirements, rewards,
@@ -140,3 +142,9 @@ Use the same `ranks.yml` on every server. LuckPerms should share its own databas
 
 With `stats: true`, the plugin sends anonymous numbers every 2 hours: a random server ID, the plugin and
 server version and the player count. With `update-notify: true`, admins are told when an update is out.
+
+## License
+
+Rankup GUI is free software under the [GNU GPL v3](LICENSE). You may use it on any server, read the code and
+change it. If you share a changed version, it must stay open source under the same license and keep the credit
+to Voltz Studio. Selling closed-source copies is not allowed.
