@@ -5,6 +5,8 @@ sell donor ranks, prestige, and build your own menus like DeluxeMenus. By [Voltz
 
 ## Features
 
+- **In-game editor**: `/rgui editor` creates, edits, reorders and deletes ranks, their requirements, rewards,
+  description and perks from a GUI. Everything is saved to `ranks.yml` at once.
 - **Ready on install**: a 10-rank path (Novice → Legend), 4 donor ranks (VIP, VIP+, MVP, MVP+) and prestige,
   with rewards, perks and clean menus.
 - **Any requirement**: money, playtime, XP level, items (optionally handed in), any Minecraft statistic,
@@ -23,15 +25,19 @@ sell donor ranks, prestige, and build your own menus like DeluxeMenus. By [Voltz
 - **LuckPerms**: groups and prefixes are created for you, and players move between groups as they rank up.
 - **Your own menus**: every GUI is a file in `menus/` with its own command, items, slots, lore,
   click actions and view requirements. Make shops, warps or profiles, not just rank menus.
-- **Polished**: rank-up titles, sounds and fireworks, progress bars, hex colors and gradients, every text
-  in `messages.yml`, PlaceholderAPI placeholders, update notices.
+- **Feels good to play**: a sound for every click and result (a villager "no" when you can't rank up yet,
+  a short tune when you do), a chime and a clickable "you're ready to rank up" message the moment a player can,
+  rank-up titles and fireworks, progress bars. Every sound can be changed in `config.yml`.
+- **Bedrock players**: with Geyser + Floodgate, every menu (your own ones too) opens as a native Bedrock form.
+- **Discord announcements**: post prestiges and players reaching the last rank to a Discord channel with a webhook.
+- **Polished**: hex colors and gradients, every text in `messages.yml`, PlaceholderAPI placeholders, update notices.
 - Spigot, Paper, Purpur and Folia, 1.20.4+, Java 17+.
 
 ## Install
 
 1. Drop the jar into `plugins/` and start the server.
-2. Optional: Vault + an economy plugin (money), PlaceholderAPI, LuckPerms.
-3. Type `/ranks`. Change ranks in `ranks.yml` and menus in `menus/`, then `/rgui reload`.
+2. Optional: Vault + an economy plugin (money), PlaceholderAPI, LuckPerms, Floodgate (Bedrock menus).
+3. Type `/ranks`. Change ranks with `/rgui editor` (or in `ranks.yml`, then `/rgui reload`), and menus in `menus/`.
 
 ## Commands
 
@@ -44,6 +50,7 @@ sell donor ranks, prestige, and build your own menus like DeluxeMenus. By [Voltz
 | `/prestige` | Prestige after the last rank | `rankupgui.prestige` (everyone) |
 | `/prestigeshop` | Spend prestige points | everyone |
 | `/ranktop`, `/pointstop` | Leaderboards | everyone |
+| `/rgui editor` | Create and edit ranks in game | `rankupgui.admin` |
 | `/rgui reload` | Reload config, ranks and menus | `rankupgui.admin` |
 | `/rgui info <player>` | A player's rank, prestige and donor ranks | `rankupgui.admin` |
 | `/rgui set <player> <rank> [-commands]` | Set a rank | `rankupgui.admin` |
