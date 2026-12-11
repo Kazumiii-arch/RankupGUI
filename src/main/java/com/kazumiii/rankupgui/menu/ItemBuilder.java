@@ -30,6 +30,33 @@ public final class ItemBuilder {
      * @param material a material name, "head-%player%" (a player's head), "basehead-&lt;base64 value&gt;" or
      *                 "texture-&lt;texture id&gt;" (both from sites like minecraft-heads.com)
      */
+    private static org.bukkit.attribute.Attribute dummyAttribute;
+    private static boolean dummyLooked;
+
+    /**
+     * Hides "When in Main Hand: 4 Attack Damage" lines. Since 1.20.5 the hide flag only covers attributes the item
+     * sets itself, so an empty one is added first.
+     */
+    static void hideAttributes(ItemMeta meta) {
+        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+        try {
+            if (!dummyLooked) {
+                dummyLooked = true;
+                for (String key : new String[]{"armor", "generic.armor"}) {
+                    dummyAttribute = org.bukkit.Registry.ATTRIBUTE.get(org.bukkit.NamespacedKey.minecraft(key));
+                    if (dummyAttribute != null) break;
+                }
+            }
+            if (dummyAttribute != null && !meta.hasAttributeModifiers()) {
+                meta.addAttributeModifier(dummyAttribute, new org.bukkit.attribute.AttributeModifier(
+                        UUID.nameUUIDFromBytes("rankupgui".getBytes(java.nio.charset.StandardCharsets.UTF_8)), "rankupgui", 0,
+                        org.bukkit.attribute.AttributeModifier.Operation.ADD_NUMBER));
+            }
+        } catch (Throwable ignored) {
+            // Older or newer API without this: the flag alone is used
+        }
+    }
+
     public static ItemStack build(Player viewer, String material, String name, List<String> lore, int amount, int model, boolean glow) {
         ItemStack item = base(viewer, material == null ? "STONE" : material.trim());
         ItemMeta meta = item.getItemMeta();
@@ -41,7 +68,7 @@ public final class ItemBuilder {
                 meta.addEnchant(GLOW, 1, true);
                 meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             }
-            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            hideAttributes(meta);
             item.setItemMeta(meta);
         }
         item.setAmount(Math.max(1, Math.min(64, amount)));
