@@ -53,6 +53,11 @@ public abstract class Menu implements InventoryHolder {
         actions.clear();
         draw();
         OPEN.put(player.getUniqueId(), this);
+        // Bedrock players (Geyser + Floodgate) get the same menu as a native form
+        if (com.kazumiii.rankupgui.hooks.Bedrock.forms(player)) {
+            com.kazumiii.rankupgui.hooks.Bedrock.show(player, this);
+            return;
+        }
         player.openInventory(inventory);
     }
 
@@ -62,6 +67,44 @@ public abstract class Menu implements InventoryHolder {
         actions.clear();
         inventory.clear();
         draw();
+        if (com.kazumiii.rankupgui.hooks.Bedrock.forms(player)) com.kazumiii.rankupgui.hooks.Bedrock.show(player, this);
+    }
+
+    // ------------------------------------------------------------------ used by Bedrock forms
+
+    /** The menu's title, as drawn. */
+    public String formTitle() {
+        return title();
+    }
+
+    /** The item in a slot (null if empty). */
+    public ItemStack itemAt(int slot) {
+        return inventory == null ? null : inventory.getItem(slot);
+    }
+
+    public int slots() {
+        return inventory == null ? 0 : inventory.getSize();
+    }
+
+    public boolean clickable(int slot) {
+        return actions.containsKey(slot);
+    }
+
+    /** A button was pressed in the Bedrock form: same as a left click on that slot. */
+    public void clickFromForm(int slot) {
+        Consumer<ClickType> a = actions.get(slot);
+        if (a == null) return;
+        Actions.clicked(player, itemAt(slot));
+        a.accept(ClickType.LEFT);
+    }
+
+    /** The Bedrock form was closed without a choice. */
+    public void closedForm() {
+        if (OPEN.remove(player.getUniqueId(), this)) onClose();
+    }
+
+    public boolean isOpenFor(Player p) {
+        return OPEN.get(p.getUniqueId()) == this;
     }
 
     public static void closeAll() {

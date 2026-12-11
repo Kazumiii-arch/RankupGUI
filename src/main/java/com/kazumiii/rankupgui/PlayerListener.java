@@ -38,6 +38,7 @@ public final class PlayerListener implements Listener {
         plugin.getData().quit(e.getPlayer());
         plugin.getQuests().forget(e.getPlayer().getUniqueId());
         plugin.getService().forgetReady(e.getPlayer().getUniqueId());
+        com.kazumiii.rankupgui.hooks.Bedrock.forget(e.getPlayer().getUniqueId());
         com.kazumiii.rankupgui.menu.Actions.forget(e.getPlayer());
     }
 

@@ -6,7 +6,7 @@ folia-supported: true
 author: Kazumiii
 website: https://www.voltzstudio.online
 description: Rank up with requirements and quests, donor ranks, prestige and fully custom GUIs.
-softdepend: [Vault, PlaceholderAPI, LuckPerms]
+softdepend: [Vault, PlaceholderAPI, LuckPerms, floodgate]
 libraries:
   - com.zaxxer:HikariCP:5.1.0
   - com.mysql:mysql-connector-j:8.4.0

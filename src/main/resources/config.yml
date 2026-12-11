@@ -106,6 +106,9 @@ placeholders:
   on: "&#7bd88fOn"
   off: "&#ff6b6bOff"
 
+bedrock:
+  forms: true                 # Bedrock players (Geyser + Floodgate) get every menu as a native form
+
 announce:
   discord-webhook: ""         # paste a Discord channel webhook to post prestiges and players reaching the last rank
   discord-rankups: false      # true: also post every normal rank up (busy servers: keep false)

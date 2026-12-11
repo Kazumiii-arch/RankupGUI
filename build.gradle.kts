@@ -11,6 +11,7 @@ repositories {
     maven("https://repo.extendedclip.com/releases/")
     maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
     maven("https://jitpack.io/")
+    maven("https://repo.opencollab.dev/main/")
 }
 
 dependencies {
@@ -20,6 +21,8 @@ dependencies {
     compileOnly("me.clip:placeholderapi:2.11.6")
     // Downloaded by the server from plugin.yml "libraries" (MySQL storage)
     compileOnly("com.zaxxer:HikariCP:5.1.0")
+    // Bedrock menus through Geyser + Floodgate (optional)
+    compileOnly("org.geysermc.floodgate:api:2.2.3-SNAPSHOT")
     compileOnly("com.github.MilkBowl:VaultAPI:1.7.1") {
         isTransitive = false
     }
