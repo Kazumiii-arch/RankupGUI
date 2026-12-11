@@ -20,6 +20,7 @@ storage:
 
 rankup:
   confirm-menu: true          # /rankup opens a confirm screen first
+  ready-reminder: true        # tells players (with a sound) when they can rank up; click the message to rank up
 
 auto-rankup:                  # /rankup auto
   enabled: true
@@ -72,6 +73,23 @@ effects:
   firework: true
   broadcast: true
 
+# Sounds: "NAME volume pitch". Join several with ";" and add "@ticks" to play one a bit later.
+# Names: https://jd.papermc.io/paper/1.21/org/bukkit/Sound.html (resource-pack sounds work too, like "custom.rankup 1 1").
+# Leave a sound empty ("") to turn it off.
+sounds:
+  enabled: true
+  menu-open: "ITEM_BOOK_PAGE_TURN 0.7 1.1"
+  click: "UI_BUTTON_CLICK 0.4 1.6"
+  deny: "ENTITY_VILLAGER_NO 0.8 1"                    # not enough money, requirements not met, max rank…
+  rankup: "ENTITY_PLAYER_LEVELUP 0.8 1.2; BLOCK_NOTE_BLOCK_CHIME 0.7 1.2 @3; BLOCK_NOTE_BLOCK_CHIME 0.7 1.6 @6"
+  last-rank: "UI_TOAST_CHALLENGE_COMPLETE 0.7 1"
+  prestige: "UI_TOAST_CHALLENGE_COMPLETE 0.8 1; ENTITY_FIREWORK_ROCKET_TWINKLE 0.6 1 @12"
+  prestige-everyone: "ENTITY_FIREWORK_ROCKET_LARGE_BLAST_FAR 0.5 1"   # everyone else hears this when someone prestiges
+  purchase: "BLOCK_AMETHYST_BLOCK_CHIME 1 1.2; ENTITY_PLAYER_LEVELUP 0.5 1.8 @2"
+  quest-done: "BLOCK_NOTE_BLOCK_PLING 0.8 1.6"
+  ready: "BLOCK_NOTE_BLOCK_BELL 0.8 1; BLOCK_NOTE_BLOCK_BELL 0.8 1.26 @3; BLOCK_NOTE_BLOCK_BELL 0.8 1.5 @6"
+  toggle: "BLOCK_LEVER_CLICK 0.6 1.4"
+
 menus:
   ranks-menu: ranks
   click-sound: true
@@ -87,6 +105,10 @@ placeholders:
   max-rank: "&#7bd88fMax rank"
   on: "&#7bd88fOn"
   off: "&#ff6b6bOff"
+
+announce:
+  discord-webhook: ""         # paste a Discord channel webhook to post prestiges and players reaching the last rank
+  discord-rankups: false      # true: also post every normal rank up (busy servers: keep false)
 
 autosave-minutes: 5
 update-notify: true

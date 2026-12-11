@@ -37,7 +37,8 @@ donor:
 
 quest:
   complete: "&#7bd88f✔ &#c9ccd1Done: %requirement%"
-  ready: "&#ffd27a✦ &#c9ccd1You're ready to rank up to %rank%&#c9ccd1! Type &#9ec5ff/rankup"
+  ready: "&#ffd27a✦ &#c9ccd1You're ready to rank up to %rank%&#c9ccd1! &#9ec5ff[Click to rank up]"
+  ready-hover: "&#c9ccd1Click to rank up"
   actionbar: "&#c9ccd1%requirement%  &#9ec5ff%progress%"
 
 requirement:
@@ -117,3 +118,9 @@ admin:
     - "  &#9ec5ff/rgui open <menu> [player] &#8a8f98Open any menu"
     - "  &#9ec5ff/rgui menus &#8a8f98List menus"
     - ""
+
+# Posted to Discord when announce.discord-webhook is set (colors are removed)
+discord:
+  rankup: "**%player%** ranked up to **%rank%**"
+  last-rank: "🏆 **%player%** reached the highest rank, **%rank%**!"
+  prestige: "✨ **%player%** prestiged! They're now Prestige %prestige%."

@@ -80,6 +80,7 @@ public final class MenuManager {
         else previous.remove(p.getUniqueId());
         Tasks.entity(p, () -> {
             new ConfigMenu(p, def).open();
+            if (def.openSound) com.kazumiii.rankupgui.util.Sounds.play(p, "menu-open");
             if (!def.openActions.isEmpty()) Actions.run(p, null, def.openActions, null);
         });
     }

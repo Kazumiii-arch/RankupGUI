@@ -40,10 +40,13 @@ public final class MenuDef {
     public final List<Item> items;
     /** The menu's "rewards:" section for [give], or null. */
     public final ConfigurationSection rewards;
+    /** Plays sounds.menu-open when the menu opens ("open-sound: false" in the menu file turns it off). */
+    public final boolean openSound;
 
     private MenuDef(String id, String title, int rows, List<String> commands, String permission, List<String> openActions, List<Item> items,
-                    ConfigurationSection rewards) {
+                    ConfigurationSection rewards, boolean openSound) {
         this.rewards = rewards;
+        this.openSound = openSound;
         this.id = id;
         this.title = title;
         this.rows = rows;
@@ -97,7 +100,7 @@ public final class MenuDef {
         items.sort((a, b) -> Integer.compare(a.priority(), b.priority()));
         return new MenuDef(id, y.getString("title", "&8" + id), Math.max(1, Math.min(6, y.getInt("rows", 6))), commands,
                 y.getString("permission", ""), y.getStringList("open-actions"), Collections.unmodifiableList(items),
-                y.getConfigurationSection("rewards"));
+                y.getConfigurationSection("rewards"), y.getBoolean("open-sound", true));
     }
 
     /** "slot: 4", "slots: [0-8, 45]" or "slots: '10-16'". */

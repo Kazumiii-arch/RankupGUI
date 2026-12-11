@@ -60,7 +60,7 @@ public final class Actions {
     }
 
     public static void sound(Player p) {
-        if (RankupGUI.getInstance().getConfig().getBoolean("menus.click-sound", true)) p.playSound(p.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, 1.6f);
+        com.kazumiii.rankupgui.util.Sounds.play(p, "click");
     }
 
     /** Runs actions for a click. {@code rank} is the rank item that was clicked (or null). */
@@ -211,7 +211,7 @@ public final class Actions {
         if (tag.equals("buy")) {
             if (d.points() < price) {
                 Lang.send(p, "shop.not-enough", "%price%", Text.number(price), "%currency%", plugin.getService().currency(), "%missing%", Text.number(price - d.points()));
-                p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.6f, 1f);
+                com.kazumiii.rankupgui.util.Sounds.play(p, "deny");
                 return false;
             }
             if (check) return true;
@@ -221,7 +221,7 @@ public final class Actions {
             if (!plugin.economy().has(p, price)) {
                 Lang.send(p, "shop.not-enough", "%price%", plugin.economy().format(price), "%currency%", "",
                         "%missing%", plugin.economy().format(price - plugin.economy().balance(p)));
-                p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.6f, 1f);
+                com.kazumiii.rankupgui.util.Sounds.play(p, "deny");
                 return false;
             }
             if (check) return true;
@@ -230,7 +230,7 @@ public final class Actions {
         }
         d.addPurchase(id);
         plugin.getData().save(d);
-        p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 1.6f);
+        com.kazumiii.rankupgui.util.Sounds.play(p, "purchase");
         return true;
     }
 }

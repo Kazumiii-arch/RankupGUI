@@ -9,7 +9,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.Sound;
+import com.kazumiii.rankupgui.util.Sounds;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
@@ -61,13 +61,17 @@ public final class RankService {
         Rank from = current(d);
         Rank to = plugin.getRanks().next(from);
         if (to == null) {
-            if (!quiet) Lang.send(p, cfg().getBoolean("prestige.enabled", true) && canPrestigeMore(d) ? "rankup.max-prestige" : "rankup.max");
+            if (!quiet) {
+                Lang.send(p, cfg().getBoolean("prestige.enabled", true) && canPrestigeMore(d) ? "rankup.max-prestige" : "rankup.max");
+                Sounds.play(p, "deny");
+            }
             return Result.MAX;
         }
         List<Integer> missing = missing(p, d, to.requirements());
         if (!missing.isEmpty()) {
             if (!quiet) {
                 Lang.send(p, "rankup.not-ready", "%rank%", Text.color(to.display()));
+                Sounds.play(p, "deny");
                 for (int i : missing) {
                     Requirement r = to.requirements().get(i);
                     p.sendMessage(Lang.get("rankup.missing-line", "%requirement%", Text.color(r.label()), "%progress%", r.progress(p, d, i)));
@@ -76,15 +80,58 @@ public final class RankService {
             return Result.NOT_MET;
         }
         if (!pay(p, d, to.requirements())) {
-            if (!quiet) Lang.send(p, "rankup.payment-failed");
+            if (!quiet) { Lang.send(p, "rankup.payment-failed"); Sounds.play(p, "deny"); }
             return Result.PAYMENT_FAILED;
         }
         d.rank(to.id());
+        readyShown.remove(p.getUniqueId());
         plugin.getData().save(d);
         groups(p, from, to);
         commands(p, to.commands(), to);
         if (!quiet) celebrate(p, d, to);
         return Result.OK;
+    }
+
+    // ------------------------------------------------------------------ "you can rank up" reminder
+
+    private final java.util.Map<java.util.UUID, String> readyShown = new java.util.concurrent.ConcurrentHashMap<>();
+    private Tasks.Handle readyTask;
+
+    /** Every 10 seconds: tells players once per rank when they can rank up, with a sound and a clickable message. */
+    public void startReadyCheck() {
+        if (readyTask != null) readyTask.cancel();
+        readyTask = null;
+        if (!cfg().getBoolean("rankup.ready-reminder", true)) return;
+        readyTask = Tasks.globalTimer(() -> {
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                PlayerData d = plugin.getData().getIfLoaded(p.getUniqueId());
+                if (d != null && !d.autoRankup()) Tasks.entity(p, () -> checkReady(p, d));
+            }
+        }, 200L, 200L);
+    }
+
+    /** Sends the "ready to rank up" message if the player can rank up and hasn't been told for this rank yet. */
+    public void checkReady(Player p, PlayerData d) {
+        if (!p.isOnline() || !cfg().getBoolean("rankup.ready-reminder", true)) return;
+        Rank to = next(d);
+        if (to == null || to.id().equals(readyShown.get(p.getUniqueId()))) return;
+        if (!missing(p, d, to.requirements()).isEmpty()) return;
+        readyShown.put(p.getUniqueId(), to.id());
+        String msg = Lang.get("quest.ready", "%rank%", Text.color(to.display()));
+        if (!msg.isEmpty()) {
+            net.md_5.bungee.api.chat.BaseComponent[] parts = net.md_5.bungee.api.chat.TextComponent.fromLegacyText(Text.prefix() + msg);
+            net.md_5.bungee.api.chat.ClickEvent click = new net.md_5.bungee.api.chat.ClickEvent(net.md_5.bungee.api.chat.ClickEvent.Action.RUN_COMMAND, "/rankup");
+            @SuppressWarnings("deprecation")
+            net.md_5.bungee.api.chat.HoverEvent hover = new net.md_5.bungee.api.chat.HoverEvent(net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_TEXT,
+                    net.md_5.bungee.api.chat.TextComponent.fromLegacyText(Lang.get("quest.ready-hover")));
+            for (net.md_5.bungee.api.chat.BaseComponent b : parts) { b.setClickEvent(click); b.setHoverEvent(hover); }
+            p.spigot().sendMessage(parts);
+        }
+        Sounds.play(p, "ready");
+    }
+
+    public void forgetReady(java.util.UUID id) {
+        readyShown.remove(id);
     }
 
     // ------------------------------------------------------------------ auto rank up
@@ -122,6 +169,7 @@ public final class RankService {
         d.autoRankup(!d.autoRankup());
         plugin.getData().save(d);
         Lang.send(p, d.autoRankup() ? "rankup.auto-on" : "rankup.auto-off");
+        Sounds.play(p, "toggle");
         if (d.autoRankup()) {
             Rank to = next(d);
             if (to != null && cfg().getBoolean("auto-rankup.skip-ranks-that-take-items", true)
@@ -167,20 +215,24 @@ public final class RankService {
         PlayerData d = plugin.getData().get(p);
         if (!cfg().getBoolean("prestige.enabled", true)) {
             Lang.send(p, "prestige.disabled");
+            Sounds.play(p, "deny");
             return Result.NO_PRESTIGE;
         }
         if (plugin.getRanks().next(current(d)) != null) {
             Lang.send(p, "prestige.not-last", "%rank%", Text.color(plugin.getRanks().last().display()));
+            Sounds.play(p, "deny");
             return Result.NOT_MET;
         }
         if (!canPrestigeMore(d)) {
             Lang.send(p, "prestige.max");
+            Sounds.play(p, "deny");
             return Result.MAX;
         }
         List<Requirement> reqs = plugin.getRanks().prestigeRequirements();
         List<Integer> missing = missing(p, d, reqs);
         if (!missing.isEmpty()) {
             Lang.send(p, "prestige.not-ready");
+            Sounds.play(p, "deny");
             for (int i : missing) {
                 Requirement r = reqs.get(i);
                 p.sendMessage(Lang.get("rankup.missing-line", "%requirement%", Text.color(r.label()), "%progress%", r.progress(p, d, i)));
@@ -189,6 +241,7 @@ public final class RankService {
         }
         if (!pay(p, d, reqs)) {
             Lang.send(p, "rankup.payment-failed");
+            Sounds.play(p, "deny");
             return Result.PAYMENT_FAILED;
         }
         Rank from = current(d);
@@ -210,7 +263,11 @@ public final class RankService {
         if (cfg().getBoolean("prestige.broadcast", true)) {
             String msg = Lang.get("prestige.broadcast", "%player%", p.getName(), "%prestige%", d.prestige(), "%tag%", tag);
             if (!msg.isEmpty()) Bukkit.broadcastMessage(Text.prefix() + msg);
+            for (Player o : Bukkit.getOnlinePlayers()) if (!o.equals(p)) Sounds.play(o, "prestige-everyone");
         }
+        Sounds.play(p, "prestige");
+        com.kazumiii.rankupgui.hooks.DiscordWebhook.post(p, Lang.get("discord.prestige", "%player%", p.getName(),
+                "%prestige%", d.prestige(), "%tag%", tag), 0xb48cff);
         effects(p, true);
         return Result.OK;
     }
@@ -281,18 +338,19 @@ public final class RankService {
     /** Buying a donor rank with in-game money (when it has a price). */
     public void buyDonor(Player p, Rank donor) {
         PlayerData d = plugin.getData().get(p);
-        if (d.donor().contains(donor.id())) { Lang.send(p, "donor.owned"); return; }
+        if (d.donor().contains(donor.id())) { Lang.send(p, "donor.owned"); Sounds.play(p, "deny"); return; }
         if (donor.price() <= 0 || plugin.economy() == null) {
             String url = donor.storeUrl().isBlank() ? cfg().getString("donor.store-url", "") : donor.storeUrl();
             Lang.send(p, "donor.store", "%rank%", Text.color(donor.display()), "%url%", url);
             return;
         }
         if (!plugin.economy().has(p, donor.price())) {
+            Sounds.play(p, "deny");
             Lang.send(p, "donor.not-enough", "%price%", plugin.economy().format(donor.price()), "%balance%", plugin.economy().format(plugin.economy().balance(p)));
             return;
         }
         String err = plugin.economy().withdraw(p, donor.price());
-        if (err != null) { Lang.send(p, "rankup.payment-failed"); return; }
+        if (err != null) { Lang.send(p, "rankup.payment-failed"); Sounds.play(p, "deny"); return; }
         giveDonor(p, d, donor);
     }
 
@@ -390,15 +448,16 @@ public final class RankService {
             Tasks.entity(p, () -> p.sendTitle(Lang.get("rankup.title", "%rank%", Text.color(to.display())),
                     Lang.get("rankup.subtitle", "%rank%", Text.color(to.display())), 8, 50, 14));
         }
+        Sounds.play(p, next == null ? "last-rank" : "rankup");
+        if (next == null || cfg().getBoolean("announce.discord-rankups", false)) {
+            com.kazumiii.rankupgui.hooks.DiscordWebhook.post(p, Lang.get(next == null ? "discord.last-rank" : "discord.rankup",
+                    "%player%", p.getName(), "%rank%", Text.color(to.display())), next == null ? 0xffd27a : 0x4a8dff);
+        }
         effects(p, next == null);
     }
 
     private void effects(Player p, boolean big) {
         Tasks.entity(p, () -> {
-            if (cfg().getBoolean("effects.sound", true)) {
-                p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f);
-                if (big) p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.6f, 1f);
-            }
             if (!cfg().getBoolean("effects.firework", true)) return;
             Firework fw = p.getWorld().spawn(p.getLocation().add(0, 1, 0), Firework.class);
             fw.setMetadata(FIREWORK_TAG, new FixedMetadataValue(plugin, true));

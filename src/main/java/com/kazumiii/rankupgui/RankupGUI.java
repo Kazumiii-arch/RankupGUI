@@ -89,6 +89,7 @@ public final class RankupGUI extends JavaPlugin {
         leaderboards = new com.kazumiii.rankupgui.top.Leaderboards(this);
         leaderboards.start();
         service.startAuto();
+        service.startReadyCheck();
         stats = new UsageStats(this);
         stats.start();
         Tasks.globalLater(service::setupGroups, 100L); // after LuckPerms has loaded
@@ -116,6 +117,7 @@ public final class RankupGUI extends JavaPlugin {
         menus.load();
         service.setupGroups();
         service.startAuto();
+        service.startReadyCheck();
         leaderboards.start();
     }
 

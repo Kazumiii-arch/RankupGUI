@@ -68,9 +68,8 @@ public final class QuestListener implements Listener {
             d.addQuest(i, amount);
             if (before + amount >= need) {
                 Lang.send(p, "quest.complete", "%requirement%", Text.color(r.label()));
-                if (next != null && plugin.getService().missing(p, d, next.requirements()).isEmpty()) {
-                    Lang.send(p, "quest.ready", "%rank%", Text.color(next.display()));
-                }
+                com.kazumiii.rankupgui.util.Sounds.play(p, "quest-done");
+                if (next != null && !d.autoRankup()) plugin.getService().checkReady(p, d);
             } else if (plugin.getConfig().getBoolean("quests.actionbar", true)) {
                 long now = System.currentTimeMillis();
                 if (now - lastNotice.getOrDefault(p.getUniqueId(), 0L) > 800) {
