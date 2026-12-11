@@ -141,6 +141,10 @@ public final class Commands implements TabExecutor {
                 plugin.getMenus().open(target, a[1], null);
             }
             case "menus" -> Lang.send(s, "admin.menus", "%menus%", String.join(", ", plugin.getMenus().ids()));
+            case "editor" -> {
+                if (!(s instanceof org.bukkit.entity.Player ep)) { Lang.send(s, "admin.player-only"); return; }
+                com.kazumiii.rankupgui.editor.RankEditor.open(ep);
+            }
             case "migrate" -> {
                 if (!plugin.getData().isShared()) { Lang.send(s, "admin.migrate-no-mysql"); return; }
                 Lang.send(s, "admin.migrate-start");
@@ -196,7 +200,7 @@ public final class Commands implements TabExecutor {
         String name = command.getName().toLowerCase(Locale.ROOT);
         if (name.equals("rankup")) return a.length == 1 ? filter(List.of("max", "auto"), a[0]) : List.of();
         if (!name.equals("rankupgui") || !s.hasPermission("rankupgui.admin")) return List.of();
-        if (a.length == 1) return filter(List.of("help", "reload", "info", "set", "reset", "prestige", "points", "donor", "open", "menus", "top", "migrate"), a[0]);
+        if (a.length == 1) return filter(List.of("help", "editor", "reload", "info", "set", "reset", "prestige", "points", "donor", "open", "menus", "top", "migrate"), a[0]);
         String sub = a[0].toLowerCase(Locale.ROOT);
         if (sub.equals("donor")) {
             if (a.length == 2) return filter(List.of("give", "take"), a[1]);

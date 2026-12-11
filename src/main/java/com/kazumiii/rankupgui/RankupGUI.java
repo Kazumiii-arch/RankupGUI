@@ -81,6 +81,7 @@ public final class RankupGUI extends JavaPlugin {
         }
         Bukkit.getPluginManager().registerEvents(new MenuListener(), this);
         Bukkit.getPluginManager().registerEvents(new PlayerListener(this), this);
+        Bukkit.getPluginManager().registerEvents(new com.kazumiii.rankupgui.editor.ChatPrompt(), this);
         Bukkit.getPluginManager().registerEvents(quests, this);
 
         data.loadOnline();

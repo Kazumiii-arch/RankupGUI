@@ -103,9 +103,11 @@ admin:
   player-offline: "&#ff6b6b%player% isn't online."
   never-played: "&#ff6b6b%player% has never played here."
   menus: "&#c9ccd1Menus: &#9ec5ff%menus%"
+  player-only: "&#ff6b6bOnly players can use this."
   help:
     - ""
     - "  <gradient:#4a8dff:#9ec5ff>&lRankup GUI</gradient> &#5c5f66· &#8a8f98admin commands"
+    - "  &#9ec5ff/rgui editor &#8a8f98Create and edit ranks in game"
     - "  &#9ec5ff/rgui reload &#8a8f98Reload config, ranks and menus"
     - "  &#9ec5ff/rgui info <player> &#8a8f98See a player's rank"
     - "  &#9ec5ff/rgui set <player> <rank> &#8a8f98Set a rank (add -commands to run its rewards)"
