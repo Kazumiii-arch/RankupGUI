@@ -57,6 +57,22 @@ public final class ItemBuilder {
         }
     }
 
+    private static java.lang.reflect.Method hideTooltip;
+    private static boolean tooltipLooked;
+
+    /** No tooltip box at all for name-less filler items (1.20.5+; older versions show a blank name). */
+    static void hideTooltip(ItemMeta meta) {
+        try {
+            if (!tooltipLooked) {
+                tooltipLooked = true;
+                hideTooltip = ItemMeta.class.getMethod("setHideTooltip", boolean.class);
+            }
+            if (hideTooltip != null) hideTooltip.invoke(meta, true);
+        } catch (Throwable ignored) {
+            hideTooltip = null;
+        }
+    }
+
     public static ItemStack build(Player viewer, String material, String name, List<String> lore, int amount, int model, boolean glow) {
         ItemStack item = base(viewer, material == null ? "STONE" : material.trim());
         ItemMeta meta = item.getItemMeta();
@@ -69,6 +85,7 @@ public final class ItemBuilder {
                 meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             }
             hideAttributes(meta);
+            if (name != null && name.isEmpty() && (lore == null || lore.isEmpty())) hideTooltip(meta);
             item.setItemMeta(meta);
         }
         item.setAmount(Math.max(1, Math.min(64, amount)));
